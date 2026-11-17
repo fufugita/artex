@@ -3,11 +3,11 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "ARTEX",
+  name: "naevis",
   version: packageJson.version,
-  copyright: `© ${currentYear}, ARTEX.`,
+  copyright: `© ${currentYear}, SYNK.`,
   meta: {
-    title: "ARTEX — Autonomous Penetration Testing Console",
-    description: "Console for the LLM-driven autonomous penetration testing system",
+    title: "naevis — Attack Operations Console",
+    description: "Multi-agent attack operations, monitoring and evidence console",
   },
 };
