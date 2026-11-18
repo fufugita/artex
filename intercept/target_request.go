@@ -289,6 +289,9 @@ func (i *Interceptor) openTargetRequest(ctx context.Context, ref db.TargetScopeR
 	} else if emit := taskEmitFromCtx(ctx); emit != nil {
 		emit(activity)
 	}
+	// Mirror the gate event to the operator's engagement trail (naevis bridge,
+	// best-effort fail-open). One notify per created row: attachers don't re-push.
+	go NotifyApproval("approval_request", activity.Summary)
 	return w, nil
 }
 
