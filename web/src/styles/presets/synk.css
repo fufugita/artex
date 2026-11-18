@@ -1,0 +1,118 @@
+/*
+label: æ-CONSOLE
+value: synk
+*/
+
+/* æ-CONSOLE — multi-agent orchestration identity.
+   Dark is the native mode (KWANGYA elevations); light is the Whiplash chrome tier.
+   Identity accents (era-*) carry what a thing IS; status carries what state it is IN.
+   Elevation is a line, not a shadow. */
+
+:root[data-theme-preset="synk"] {
+  --radius: 2px;
+
+  /* KWANGYA elevations */
+  --background: oklch(0.1557 0.0150 297.73);        /* kw-1 app base */
+  --foreground: oklch(0.9528 0.0127 86.83);         /* ivory text */
+  --card: oklch(0.1890 0.0183 294.78);              /* kw-2 P.O.S module */
+  --card-foreground: oklch(0.9528 0.0127 86.83);
+  --popover: oklch(0.2622 0.0246 298.79);           /* kw-4 overlay */
+  --popover-foreground: oklch(0.9528 0.0127 86.83);
+
+  /* primary = the human gate red (Drama). The one thing that demands action. */
+  --primary: oklch(0.6374 0.2483 22.77);
+  --primary-foreground: oklch(0.1262 0.0104 297.70);
+
+  /* secondary = planner identity (Savage cobalt) */
+  --secondary: oklch(0.7559 0.1350 244.32);
+  --secondary-foreground: oklch(0.1262 0.0104 297.70);
+
+  --muted: oklch(0.2226 0.0235 295.91);             /* kw-3 raised */
+  --muted-foreground: oklch(0.6800 0.0150 295.00);  /* tx-2 secondary */
+  --accent: oklch(0.2622 0.0246 298.79);
+  --accent-foreground: oklch(0.9528 0.0127 86.83);
+  --destructive: oklch(0.7132 0.2475 339.89);       /* failed magenta */
+
+  /* lines — elevation is a hairline, never a shadow */
+  --border: oklch(0.3000 0.0180 296.00 / 0.55);
+  --input: oklch(0.3400 0.0200 296.00 / 0.70);
+  --ring: oklch(0.6374 0.2483 22.77 / 0.60);
+
+  /* charts: era accents in order of identity */
+  --chart-1: oklch(0.7559 0.1350 244.32);   /* savage — planner */
+  --chart-2: oklch(0.8830 0.2084 126.76);   /* whiplash — worker */
+  --chart-3: oklch(0.7751 0.1643 61.57);    /* supernova — exploration */
+  --chart-4: oklch(0.7502 0.1424 293.72);   /* blocked violet */
+  --chart-5: oklch(0.7132 0.2475 339.89);   /* failed magenta */
+
+  --sidebar: oklch(0.1262 0.0104 297.70);           /* kw-0 void behind the shell */
+  --sidebar-foreground: oklch(0.9528 0.0127 86.83);
+  --sidebar-primary: oklch(0.6374 0.2483 22.77);
+  --sidebar-primary-foreground: oklch(0.1262 0.0104 297.70);
+  --sidebar-accent: oklch(0.1890 0.0183 294.78);
+  --sidebar-accent-foreground: oklch(0.9528 0.0127 86.83);
+  --sidebar-border: oklch(0.3000 0.0180 296.00 / 0.55);
+  --sidebar-ring: oklch(0.6374 0.2483 22.77 / 0.60);
+
+  /* no elevation shadows — lines only (design law 8) */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+
+  /* æ-CONSOLE native tokens */
+  --stroke-line-1: rgba(243, 239, 230, 0.06);
+  --stroke-line-2: rgba(243, 239, 230, 0.10);
+  --stroke-line-3: rgba(243, 239, 230, 0.18);
+  --edge-light: rgba(255, 255, 255, 0.07);
+  --era-savage: #5CB8FF;
+  --era-whiplash: #B4F03A;
+  --era-supernova: #FF9A2E;
+  --st-queued: #8A8597;
+  --st-running: #F3EFE6;
+  --st-done: #8E95A3;
+  --st-blocked: #B39BFF;
+  --st-failed: #FF4FD2;
+  --st-gate: #FF1A3C;
+  --font-display: var(--font-geist-pixel), "Chakra Petch", sans-serif;
+  --font-ui: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.dark:root[data-theme-preset="synk"] {
+  --background: oklch(0.1557 0.0150 297.73);
+  --foreground: oklch(0.9528 0.0127 86.83);
+  --card: oklch(0.1890 0.0183 294.78);
+  --card-foreground: oklch(0.9528 0.0127 86.83);
+  --popover: oklch(0.2622 0.0246 298.79);
+  --popover-foreground: oklch(0.9528 0.0127 86.83);
+  --primary: oklch(0.6374 0.2483 22.77);
+  --primary-foreground: oklch(0.1262 0.0104 297.70);
+  --secondary: oklch(0.7559 0.1350 244.32);
+  --secondary-foreground: oklch(0.1262 0.0104 297.70);
+  --muted: oklch(0.2226 0.0235 295.91);
+  --muted-foreground: oklch(0.6800 0.0150 295.00);
+  --accent: oklch(0.2622 0.0246 298.79);
+  --accent-foreground: oklch(0.9528 0.0127 86.83);
+  --destructive: oklch(0.7132 0.2475 339.89);
+  --border: oklch(0.3000 0.0180 296.00 / 0.55);
+  --input: oklch(0.3400 0.0200 296.00 / 0.70);
+  --ring: oklch(0.6374 0.2483 22.77 / 0.60);
+  --sidebar: oklch(0.1262 0.0104 297.70);
+  --sidebar-foreground: oklch(0.9528 0.0127 86.83);
+  --sidebar-primary: oklch(0.6374 0.2483 22.77);
+  --sidebar-primary-foreground: oklch(0.1262 0.0104 297.70);
+  --sidebar-accent: oklch(0.1890 0.0183 294.78);
+  --sidebar-accent-foreground: oklch(0.9528 0.0127 86.83);
+  --sidebar-border: oklch(0.3000 0.0180 296.00 / 0.55);
+  --sidebar-ring: oklch(0.6374 0.2483 22.77 / 0.60);
+  --chart-1: oklch(0.7559 0.1350 244.32);
+  --chart-2: oklch(0.8830 0.2084 126.76);
+  --chart-3: oklch(0.7751 0.1643 61.57);
+  --chart-4: oklch(0.7502 0.1424 293.72);
+  --chart-5: oklch(0.7132 0.2475 339.89);
+}

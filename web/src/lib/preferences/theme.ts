@@ -36,6 +36,14 @@ export const THEME_PRESET_OPTIONS = [
     },
   },
   {
+    label: "æ-CONSOLE",
+    value: "synk",
+    primary: {
+      light: "oklch(0.6374 0.2483 22.77)",
+      dark: "oklch(0.6374 0.2483 22.77)",
+    },
+  },
+  {
     label: "Tangerine",
     value: "tangerine",
     primary: {
