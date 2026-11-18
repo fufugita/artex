@@ -1,0 +1,567 @@
+/* AESPA — generated from tokens.json */
+:root {
+  --ice-ground: #0c0e24;
+  --ice-raise: #191b31;
+  --ice-line: #272d5c;
+  --ice-edge: #5a63ad;
+  --ice-ink: #e7eef7;
+  --ice-mute: #a3acd6;
+  --ice-signal: #93d3f7;
+  --ice-onsignal: #0c0e24;
+  --ice-flare: #a2a6f6;
+  --ice-onflare: #0c0e24;
+  --ice-alert: #ff7a9c;
+  --ice-night: #08091a;
+  --ice-nightink: #e7eef7;
+  --ice-karina: #6fa8ff;
+  --ice-giselle: #ff7a9c;
+  --ice-winter: #f1d99a;
+  --ice-ningning: #f3b6dc;
+  --mamba-ground: #cbfc96;
+  --mamba-raise: #e3fcc6;
+  --mamba-line: #aabb88;
+  --mamba-edge: #647334;
+  --mamba-ink: #201b0f;
+  --mamba-mute: #413926;
+  --mamba-signal: #8d629f;
+  --mamba-onsignal: #ffffff;
+  --mamba-flare: #b32f14;
+  --mamba-onflare: #cbfc96;
+  --mamba-alert: #b32f14;
+  --mamba-night: #161209;
+  --mamba-nightink: #cbfc96;
+  --mamba-karina: #cd5849;
+  --mamba-giselle: #94d292;
+  --mamba-winter: #bfa7e6;
+  --mamba-ningning: #d6cb70;
+  --nextlevel-ground: #321d2a;
+  --nextlevel-raise: #4c3051;
+  --nextlevel-line: #5d3d5c;
+  --nextlevel-edge: #8e8086;
+  --nextlevel-ink: #f3e4d7;
+  --nextlevel-mute: #bb9bb1;
+  --nextlevel-signal: #b3649a;
+  --nextlevel-onsignal: #120a0e;
+  --nextlevel-flare: #cc5a41;
+  --nextlevel-onflare: #120a0e;
+  --nextlevel-alert: #fc7d84;
+  --nextlevel-night: #120a0e;
+  --nextlevel-nightink: #f3e4d7;
+  --nextlevel-karina: #b564ad;
+  --nextlevel-giselle: #5e77c8;
+  --nextlevel-winter: #f5dd96;
+  --nextlevel-ningning: #d14d49;
+  --savage-ground: #ebeeeb;
+  --savage-raise: #ffffff;
+  --savage-line: #c3d3dd;
+  --savage-edge: #758a9a;
+  --savage-ink: #17191f;
+  --savage-mute: #515e87;
+  --savage-signal: #4761a6;
+  --savage-onsignal: #ebeeeb;
+  --savage-flare: #67cff6;
+  --savage-onflare: #17191f;
+  --savage-alert: #9e4557;
+  --savage-night: #030509;
+  --savage-nightink: #ebeeeb;
+  --savage-karina: #606fcf;
+  --savage-giselle: #12e3fd;
+  --savage-winter: #f2c3f2;
+  --savage-ningning: #0dca7d;
+  --dct-ground: #ded2e2;
+  --dct-raise: #f1ebf3;
+  --dct-line: #cbb6dd;
+  --dct-edge: #7b7299;
+  --dct-ink: #1c151f;
+  --dct-mute: #514d68;
+  --dct-signal: #341783;
+  --dct-onsignal: #ded2e2;
+  --dct-flare: #a19ad3;
+  --dct-onflare: #1c151f;
+  --dct-alert: #8e2a4b;
+  --dct-night: #080508;
+  --dct-nightink: #ded2e2;
+  --dct-karina: #6675a6;
+  --dct-giselle: #c6b7e4;
+  --dct-winter: #9f6d87;
+  --dct-ningning: #ca7976;
+  --girls-ground: #0d1214;
+  --girls-raise: #272c30;
+  --girls-line: #475551;
+  --girls-edge: #668287;
+  --girls-ink: #dfd8d6;
+  --girls-mute: #a3aab1;
+  --girls-signal: #328cac;
+  --girls-onsignal: #0d1214;
+  --girls-flare: #c54b63;
+  --girls-onflare: #ffffff;
+  --girls-alert: #f76065;
+  --girls-night: #030305;
+  --girls-nightink: #dfd8d6;
+  --girls-karina: #39845c;
+  --girls-giselle: #c7c189;
+  --girls-winter: #3c8baf;
+  --girls-ningning: #d5a3ba;
+  --myworld-ground: #e0e5e1;
+  --myworld-raise: #f4f6f3;
+  --myworld-line: #c4c3b9;
+  --myworld-edge: #6f8282;
+  --myworld-ink: #2a201c;
+  --myworld-mute: #576356;
+  --myworld-signal: #4c78a4;
+  --myworld-onsignal: #ffffff;
+  --myworld-flare: #5fb857;
+  --myworld-onflare: #2a201c;
+  --myworld-alert: #b33b1e;
+  --myworld-night: #0a0504;
+  --myworld-nightink: #e0e5e1;
+  --myworld-karina: #7cb8d6;
+  --myworld-giselle: #b7ebf7;
+  --myworld-winter: #ccba88;
+  --myworld-ningning: #7a98d9;
+  --drama-ground: #080d13;
+  --drama-raise: #1f232b;
+  --drama-line: #2b3d50;
+  --drama-edge: #4b7e96;
+  --drama-ink: #d9e5e9;
+  --drama-mute: #92c6d7;
+  --drama-signal: #61bbd8;
+  --drama-onsignal: #080d13;
+  --drama-flare: #b6272b;
+  --drama-onflare: #d9e5e9;
+  --drama-alert: #eb5842;
+  --drama-night: #02060c;
+  --drama-nightink: #d9e5e9;
+  --drama-karina: #1aa9d9;
+  --drama-giselle: #e2503b;
+  --drama-winter: #85c4d7;
+  --drama-ningning: #598aa3;
+  --armageddon-ground: #090d12;
+  --armageddon-raise: #172126;
+  --armageddon-line: #2c3a40;
+  --armageddon-edge: #568271;
+  --armageddon-ink: #e3e8dc;
+  --armageddon-mute: #a0c0bb;
+  --armageddon-signal: #78d2d4;
+  --armageddon-onsignal: #090d12;
+  --armageddon-flare: #f2a7d1;
+  --armageddon-onflare: #090d12;
+  --armageddon-alert: #db6871;
+  --armageddon-night: #020203;
+  --armageddon-nightink: #e3e8dc;
+  --armageddon-karina: #80abea;
+  --armageddon-giselle: #e48d9f;
+  --armageddon-winter: #09a972;
+  --armageddon-ningning: #ca44bb;
+  --whiplash-ground: #f7f8f4;
+  --whiplash-raise: #ffffff;
+  --whiplash-line: #c0c3d0;
+  --whiplash-edge: #5e6a81;
+  --whiplash-ink: #04070c;
+  --whiplash-mute: #394c5e;
+  --whiplash-signal: #235b8c;
+  --whiplash-onsignal: #f7f8f4;
+  --whiplash-flare: #cfac05;
+  --whiplash-onflare: #04070c;
+  --whiplash-alert: #b05273;
+  --whiplash-night: #0d131b;
+  --whiplash-nightink: #f7f8f4;
+  --whiplash-karina: #c0c3d0;
+  --whiplash-giselle: #de8bb6;
+  --whiplash-winter: #c69f09;
+  --whiplash-ningning: #3380cc;
+  --dirtywork-ground: #090606;
+  --dirtywork-raise: #1a1413;
+  --dirtywork-line: #39221b;
+  --dirtywork-edge: #506672;
+  --dirtywork-ink: #eee8e0;
+  --dirtywork-mute: #99a1a5;
+  --dirtywork-signal: #ee8533;
+  --dirtywork-onsignal: #090606;
+  --dirtywork-flare: #f2d587;
+  --dirtywork-onflare: #090606;
+  --dirtywork-alert: #ed373b;
+  --dirtywork-night: #050303;
+  --dirtywork-nightink: #eee8e0;
+  --dirtywork-karina: #94d3e7;
+  --dirtywork-giselle: #efd288;
+  --dirtywork-winter: #e46c3a;
+  --dirtywork-ningning: #c84e44;
+  --richman-ground: #1706f2;
+  --richman-raise: #1a1516;
+  --richman-line: #8f3cf5;
+  --richman-edge: #a69e91;
+  --richman-ink: #eeebe7;
+  --richman-mute: #bfb7aa;
+  --richman-signal: #f7f216;
+  --richman-onsignal: #1706f2;
+  --richman-flare: #e81c1a;
+  --richman-onflare: #ffffff;
+  --richman-alert: #ff9e97;
+  --richman-night: #1a1516;
+  --richman-nightink: #eeebe7;
+  --richman-karina: #4f75fb;
+  --richman-giselle: #f9241a;
+  --richman-winter: #30f417;
+  --richman-ningning: #faf712;
+  --lemonade-ground: #060708;
+  --lemonade-raise: #19191a;
+  --lemonade-line: #393f3d;
+  --lemonade-edge: #687a6a;
+  --lemonade-ink: #e9ecec;
+  --lemonade-mute: #b1b5bb;
+  --lemonade-signal: #d1e729;
+  --lemonade-onsignal: #060708;
+  --lemonade-flare: #d3422d;
+  --lemonade-onflare: #020203;
+  --lemonade-alert: #e93696;
+  --lemonade-night: #020203;
+  --lemonade-nightink: #e9ecec;
+  --lemonade-karina: #add958;
+  --lemonade-giselle: #b95a3b;
+  --lemonade-winter: #4b8770;
+  --lemonade-ningning: #356eeb;
+  --kisstell-ground: #edf0f6;
+  --kisstell-raise: #ffffff;
+  --kisstell-line: #cfd3de;
+  --kisstell-edge: #83818f;
+  --kisstell-ink: #1d2049;
+  --kisstell-mute: #51566e;
+  --kisstell-signal: #5f5ea7;
+  --kisstell-onsignal: #edf0f6;
+  --kisstell-flare: #c24f6c;
+  --kisstell-onflare: #ffffff;
+  --kisstell-alert: #a3203a;
+  --kisstell-night: #070821;
+  --kisstell-nightink: #e0e2f5;
+  --kisstell-karina: #40badd;
+  --kisstell-giselle: #d74657;
+  --kisstell-winter: #cebf71;
+  --kisstell-ningning: #768fd3;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-10: 40px;
+  --radius-sm: 4px;
+  --ice-corner: 12px;
+  --mamba-corner: 6px;
+  --nextlevel-corner: 24px;
+  --savage-corner: 999px;
+  --dct-corner: 22px;
+  --girls-corner: 2px;
+  --myworld-corner: 2px;
+  --drama-corner: 0px;
+  --armageddon-corner: 20px;
+  --whiplash-corner: 0px;
+  --dirtywork-corner: 4px;
+  --richman-corner: 0px;
+  --lemonade-corner: 0px;
+  --kisstell-corner: 999px;
+  --ice-glow: 0 0 0 1px #93d3f755, 0 8px 32px #93d3f740;
+  --mamba-glow: 4px 4px 0 #201b0f;
+  --nextlevel-glow: 0 0 0 1px #b3649a66, 0 0 48px #b3649a73;
+  --savage-glow: inset 0 1px 0 #ffffff, 0 12px 32px #17191f33;
+  --dct-glow: 0 14px 40px #34178333;
+  --girls-glow: 0 0 0 2px #328cac, 4px 4px 0 #030305;
+  --myworld-glow: 0 1px 2px #2a201c33, 0 6px 18px #2a201c26;
+  --drama-glow: 0 -24px 64px #61bbd840;
+  --armageddon-glow: 0 0 0 1px #78d2d466, 0 0 40px #78d2d440;
+  --whiplash-glow: none;
+  --dirtywork-glow: 0 0 0 3px #ee8533;
+  --richman-glow: 6px 6px 0 #1a1516;
+  --lemonade-glow: 0 0 0 1px #d1e72980, 0 0 36px #d1e72959;
+  --kisstell-glow: 0 8px 24px #c24f6c40;
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-gothic: "Grenze Gotisch", "UnifrakturMaguntia", serif;
+  --font-bodoni: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --font-pixel: "Silkscreen", "Courier New", monospace;
+  --font-typewriter: "Special Elite", "Courier New", monospace;
+  --font-michroma: "Michroma", "Eurostile", system-ui, sans-serif;
+  --font-shoulders: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-stencil: "Big Shoulders Stencil Display", "Arial Narrow", sans-serif;
+  --font-rocker: "New Rocker", "Georgia", serif;
+  --font-pop: "Mochiy Pop One", "Arial Rounded MT Bold", sans-serif;
+}
+.body-lg {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.readout {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ice-display {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.mamba-display {
+  font-family: var(--font-display);
+  font-size: 76px;
+  line-height: 0.9;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.nextlevel-display {
+  font-family: var(--font-display);
+  font-size: 60px;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+}
+.ice-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+.savage-display {
+  font-family: var(--font-gothic);
+  font-size: 104px;
+  line-height: 0.85;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.lemonade-display {
+  font-family: var(--font-gothic);
+  font-size: 100px;
+  line-height: 0.85;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.gothic-title {
+  font-family: var(--font-gothic);
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+}
+.dct-display {
+  font-family: var(--font-bodoni);
+  font-size: 76px;
+  line-height: 0.95;
+  font-weight: 400;
+  font-style: italic;
+}
+.drama-display {
+  font-family: var(--font-bodoni);
+  font-size: 112px;
+  line-height: 0.85;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.bodoni-title {
+  font-family: var(--font-bodoni);
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.girls-display {
+  font-family: var(--font-pixel);
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 700;
+}
+.girls-title {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+.myworld-display {
+  font-family: var(--font-typewriter);
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 400;
+}
+.myworld-title {
+  font-family: var(--font-typewriter);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 400;
+}
+.armageddon-display {
+  font-family: var(--font-michroma);
+  font-size: 48px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+.armageddon-title {
+  font-family: var(--font-michroma);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+}
+.whiplash-display {
+  font-family: var(--font-shoulders);
+  font-size: 112px;
+  line-height: 0.9;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.whiplash-title {
+  font-family: var(--font-shoulders);
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 800;
+}
+.dirtywork-display {
+  font-family: var(--font-stencil);
+  font-size: 104px;
+  line-height: 0.92;
+  font-weight: 800;
+}
+.dirtywork-title {
+  font-family: var(--font-stencil);
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 700;
+}
+.richman-display {
+  font-family: var(--font-rocker);
+  font-size: 92px;
+  line-height: 0.9;
+  font-weight: 400;
+}
+.richman-title {
+  font-family: var(--font-rocker);
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 400;
+}
+.kisstell-display {
+  font-family: var(--font-pop);
+  font-size: 68px;
+  line-height: 1;
+  font-weight: 400;
+}
+.kisstell-title {
+  font-family: var(--font-pop);
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Unbounded";
+  src: url("fonts/Unbounded-Variable.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sora";
+  src: url("fonts/Sora-Variable.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Grenze Gotisch";
+  src: url("fonts/GrenzeGotisch-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("fonts/BodoniModa-Variable.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("fonts/BodoniModa-Italic-Variable.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Silkscreen";
+  src: url("fonts/Silkscreen-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Silkscreen";
+  src: url("fonts/Silkscreen-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Special Elite";
+  src: url("fonts/SpecialElite-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Michroma";
+  src: url("fonts/Michroma-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Big Shoulders Display";
+  src: url("fonts/BigShouldersDisplay-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Big Shoulders Stencil Display";
+  src: url("fonts/BigShouldersStencilDisplay-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "New Rocker";
+  src: url("fonts/NewRocker-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mochiy Pop One";
+  src: url("fonts/MochiyPopOne-Latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

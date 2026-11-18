@@ -1,0 +1,411 @@
+/* AESPA core for the æ-CONSOLE: era role mapping for all fourteen worlds, Savage after dark, paint utilities, ae-era and ae-btn.
+   The same rules as the AESPA design system's components/bundle.css, without its desktop and web-hero templates. */
+:root, [data-era="ice"] {
+  --ground: var(--ice-ground);
+  --raise: var(--ice-raise);
+  --line: var(--ice-line);
+  --edge: var(--ice-edge);
+  --ink: var(--ice-ink);
+  --mute: var(--ice-mute);
+  --signal: var(--ice-signal);
+  --onsignal: var(--ice-onsignal);
+  --flare: var(--ice-flare);
+  --onflare: var(--ice-onflare);
+  --alert: var(--ice-alert);
+  --night: var(--ice-night);
+  --nightink: var(--ice-nightink);
+  --karina: var(--ice-karina);
+  --giselle: var(--ice-giselle);
+  --winter: var(--ice-winter);
+  --ningning: var(--ice-ningning);
+  --corner: var(--ice-corner);
+  --glow: var(--ice-glow);
+  --face: var(--font-display);
+  --prompt: var(--ice-signal);
+  --term-alert: var(--ice-alert);
+  --term-ok: var(--ice-winter);
+  --term-dim: var(--ice-mute);
+}
+[data-era="mamba"] {
+  --ground: var(--mamba-ground);
+  --raise: var(--mamba-raise);
+  --line: var(--mamba-line);
+  --edge: var(--mamba-edge);
+  --ink: var(--mamba-ink);
+  --mute: var(--mamba-mute);
+  --signal: var(--mamba-signal);
+  --onsignal: var(--mamba-onsignal);
+  --flare: var(--mamba-flare);
+  --onflare: var(--mamba-onflare);
+  --alert: var(--mamba-alert);
+  --night: var(--mamba-night);
+  --nightink: var(--mamba-nightink);
+  --karina: var(--mamba-karina);
+  --giselle: var(--mamba-giselle);
+  --winter: var(--mamba-winter);
+  --ningning: var(--mamba-ningning);
+  --corner: var(--mamba-corner);
+  --glow: var(--mamba-glow);
+  --face: var(--font-display);
+  --prompt: var(--mamba-winter);
+  --term-alert: var(--mamba-karina);
+  --term-ok: var(--mamba-giselle);
+  --term-dim: var(--mamba-nightink);
+}
+[data-era="nextlevel"] {
+  --ground: var(--nextlevel-ground);
+  --raise: var(--nextlevel-raise);
+  --line: var(--nextlevel-line);
+  --edge: var(--nextlevel-edge);
+  --ink: var(--nextlevel-ink);
+  --mute: var(--nextlevel-mute);
+  --signal: var(--nextlevel-signal);
+  --onsignal: var(--nextlevel-onsignal);
+  --flare: var(--nextlevel-flare);
+  --onflare: var(--nextlevel-onflare);
+  --alert: var(--nextlevel-alert);
+  --night: var(--nextlevel-night);
+  --nightink: var(--nextlevel-nightink);
+  --karina: var(--nextlevel-karina);
+  --giselle: var(--nextlevel-giselle);
+  --winter: var(--nextlevel-winter);
+  --ningning: var(--nextlevel-ningning);
+  --corner: var(--nextlevel-corner);
+  --glow: var(--nextlevel-glow);
+  --face: var(--font-display);
+  --prompt: var(--nextlevel-signal);
+  --term-alert: var(--nextlevel-alert);
+  --term-ok: var(--nextlevel-winter);
+  --term-dim: var(--nextlevel-mute);
+}
+[data-era="savage"] {
+  --ground: var(--savage-ground);
+  --raise: var(--savage-raise);
+  --line: var(--savage-line);
+  --edge: var(--savage-edge);
+  --ink: var(--savage-ink);
+  --mute: var(--savage-mute);
+  --signal: var(--savage-signal);
+  --onsignal: var(--savage-onsignal);
+  --flare: var(--savage-flare);
+  --onflare: var(--savage-onflare);
+  --alert: var(--savage-alert);
+  --night: var(--savage-night);
+  --nightink: var(--savage-nightink);
+  --karina: var(--savage-karina);
+  --giselle: var(--savage-giselle);
+  --winter: var(--savage-winter);
+  --ningning: var(--savage-ningning);
+  --corner: var(--savage-corner);
+  --glow: var(--savage-glow);
+  --face: var(--font-gothic);
+  --prompt: var(--savage-flare);
+  --term-alert: var(--savage-winter);
+  --term-ok: var(--savage-ningning);
+  --term-dim: var(--savage-nightink);
+}
+[data-era="dct"] {
+  --ground: var(--dct-ground);
+  --raise: var(--dct-raise);
+  --line: var(--dct-line);
+  --edge: var(--dct-edge);
+  --ink: var(--dct-ink);
+  --mute: var(--dct-mute);
+  --signal: var(--dct-signal);
+  --onsignal: var(--dct-onsignal);
+  --flare: var(--dct-flare);
+  --onflare: var(--dct-onflare);
+  --alert: var(--dct-alert);
+  --night: var(--dct-night);
+  --nightink: var(--dct-nightink);
+  --karina: var(--dct-karina);
+  --giselle: var(--dct-giselle);
+  --winter: var(--dct-winter);
+  --ningning: var(--dct-ningning);
+  --corner: var(--dct-corner);
+  --glow: var(--dct-glow);
+  --face: var(--font-bodoni);
+  --prompt: var(--dct-flare);
+  --term-alert: var(--dct-ningning);
+  --term-ok: var(--dct-karina);
+  --term-dim: var(--dct-nightink);
+}
+[data-era="girls"] {
+  --ground: var(--girls-ground);
+  --raise: var(--girls-raise);
+  --line: var(--girls-line);
+  --edge: var(--girls-edge);
+  --ink: var(--girls-ink);
+  --mute: var(--girls-mute);
+  --signal: var(--girls-signal);
+  --onsignal: var(--girls-onsignal);
+  --flare: var(--girls-flare);
+  --onflare: var(--girls-onflare);
+  --alert: var(--girls-alert);
+  --night: var(--girls-night);
+  --nightink: var(--girls-nightink);
+  --karina: var(--girls-karina);
+  --giselle: var(--girls-giselle);
+  --winter: var(--girls-winter);
+  --ningning: var(--girls-ningning);
+  --corner: var(--girls-corner);
+  --glow: var(--girls-glow);
+  --face: var(--font-pixel);
+  --prompt: var(--girls-signal);
+  --term-alert: var(--girls-alert);
+  --term-ok: var(--girls-karina);
+  --term-dim: var(--girls-mute);
+}
+[data-era="myworld"] {
+  --ground: var(--myworld-ground);
+  --raise: var(--myworld-raise);
+  --line: var(--myworld-line);
+  --edge: var(--myworld-edge);
+  --ink: var(--myworld-ink);
+  --mute: var(--myworld-mute);
+  --signal: var(--myworld-signal);
+  --onsignal: var(--myworld-onsignal);
+  --flare: var(--myworld-flare);
+  --onflare: var(--myworld-onflare);
+  --alert: var(--myworld-alert);
+  --night: var(--myworld-night);
+  --nightink: var(--myworld-nightink);
+  --karina: var(--myworld-karina);
+  --giselle: var(--myworld-giselle);
+  --winter: var(--myworld-winter);
+  --ningning: var(--myworld-ningning);
+  --corner: var(--myworld-corner);
+  --glow: var(--myworld-glow);
+  --face: var(--font-typewriter);
+  --prompt: var(--myworld-flare);
+  --term-alert: var(--myworld-winter);
+  --term-ok: var(--myworld-giselle);
+  --term-dim: var(--myworld-nightink);
+}
+[data-era="drama"] {
+  --ground: var(--drama-ground);
+  --raise: var(--drama-raise);
+  --line: var(--drama-line);
+  --edge: var(--drama-edge);
+  --ink: var(--drama-ink);
+  --mute: var(--drama-mute);
+  --signal: var(--drama-signal);
+  --onsignal: var(--drama-onsignal);
+  --flare: var(--drama-flare);
+  --onflare: var(--drama-onflare);
+  --alert: var(--drama-alert);
+  --night: var(--drama-night);
+  --nightink: var(--drama-nightink);
+  --karina: var(--drama-karina);
+  --giselle: var(--drama-giselle);
+  --winter: var(--drama-winter);
+  --ningning: var(--drama-ningning);
+  --corner: var(--drama-corner);
+  --glow: var(--drama-glow);
+  --face: var(--font-bodoni);
+  --prompt: var(--drama-signal);
+  --term-alert: var(--drama-alert);
+  --term-ok: var(--drama-winter);
+  --term-dim: var(--drama-mute);
+}
+[data-era="armageddon"] {
+  --ground: var(--armageddon-ground);
+  --raise: var(--armageddon-raise);
+  --line: var(--armageddon-line);
+  --edge: var(--armageddon-edge);
+  --ink: var(--armageddon-ink);
+  --mute: var(--armageddon-mute);
+  --signal: var(--armageddon-signal);
+  --onsignal: var(--armageddon-onsignal);
+  --flare: var(--armageddon-flare);
+  --onflare: var(--armageddon-onflare);
+  --alert: var(--armageddon-alert);
+  --night: var(--armageddon-night);
+  --nightink: var(--armageddon-nightink);
+  --karina: var(--armageddon-karina);
+  --giselle: var(--armageddon-giselle);
+  --winter: var(--armageddon-winter);
+  --ningning: var(--armageddon-ningning);
+  --corner: var(--armageddon-corner);
+  --glow: var(--armageddon-glow);
+  --face: var(--font-michroma);
+  --prompt: var(--armageddon-signal);
+  --term-alert: var(--armageddon-alert);
+  --term-ok: var(--armageddon-winter);
+  --term-dim: var(--armageddon-mute);
+}
+[data-era="whiplash"] {
+  --ground: var(--whiplash-ground);
+  --raise: var(--whiplash-raise);
+  --line: var(--whiplash-line);
+  --edge: var(--whiplash-edge);
+  --ink: var(--whiplash-ink);
+  --mute: var(--whiplash-mute);
+  --signal: var(--whiplash-signal);
+  --onsignal: var(--whiplash-onsignal);
+  --flare: var(--whiplash-flare);
+  --onflare: var(--whiplash-onflare);
+  --alert: var(--whiplash-alert);
+  --night: var(--whiplash-night);
+  --nightink: var(--whiplash-nightink);
+  --karina: var(--whiplash-karina);
+  --giselle: var(--whiplash-giselle);
+  --winter: var(--whiplash-winter);
+  --ningning: var(--whiplash-ningning);
+  --corner: var(--whiplash-corner);
+  --glow: var(--whiplash-glow);
+  --face: var(--font-shoulders);
+  --prompt: var(--whiplash-flare);
+  --term-alert: var(--whiplash-giselle);
+  --term-ok: var(--whiplash-winter);
+  --term-dim: var(--whiplash-nightink);
+}
+[data-era="dirtywork"] {
+  --ground: var(--dirtywork-ground);
+  --raise: var(--dirtywork-raise);
+  --line: var(--dirtywork-line);
+  --edge: var(--dirtywork-edge);
+  --ink: var(--dirtywork-ink);
+  --mute: var(--dirtywork-mute);
+  --signal: var(--dirtywork-signal);
+  --onsignal: var(--dirtywork-onsignal);
+  --flare: var(--dirtywork-flare);
+  --onflare: var(--dirtywork-onflare);
+  --alert: var(--dirtywork-alert);
+  --night: var(--dirtywork-night);
+  --nightink: var(--dirtywork-nightink);
+  --karina: var(--dirtywork-karina);
+  --giselle: var(--dirtywork-giselle);
+  --winter: var(--dirtywork-winter);
+  --ningning: var(--dirtywork-ningning);
+  --corner: var(--dirtywork-corner);
+  --glow: var(--dirtywork-glow);
+  --face: var(--font-stencil);
+  --prompt: var(--dirtywork-signal);
+  --term-alert: var(--dirtywork-alert);
+  --term-ok: var(--dirtywork-giselle);
+  --term-dim: var(--dirtywork-mute);
+}
+[data-era="richman"] {
+  --ground: var(--richman-ground);
+  --raise: var(--richman-raise);
+  --line: var(--richman-line);
+  --edge: var(--richman-edge);
+  --ink: var(--richman-ink);
+  --mute: var(--richman-mute);
+  --signal: var(--richman-signal);
+  --onsignal: var(--richman-onsignal);
+  --flare: var(--richman-flare);
+  --onflare: var(--richman-onflare);
+  --alert: var(--richman-alert);
+  --night: var(--richman-night);
+  --nightink: var(--richman-nightink);
+  --karina: var(--richman-karina);
+  --giselle: var(--richman-giselle);
+  --winter: var(--richman-winter);
+  --ningning: var(--richman-ningning);
+  --corner: var(--richman-corner);
+  --glow: var(--richman-glow);
+  --face: var(--font-rocker);
+  --prompt: var(--richman-signal);
+  --term-alert: var(--richman-alert);
+  --term-ok: var(--richman-winter);
+  --term-dim: var(--richman-mute);
+}
+[data-era="lemonade"] {
+  --ground: var(--lemonade-ground);
+  --raise: var(--lemonade-raise);
+  --line: var(--lemonade-line);
+  --edge: var(--lemonade-edge);
+  --ink: var(--lemonade-ink);
+  --mute: var(--lemonade-mute);
+  --signal: var(--lemonade-signal);
+  --onsignal: var(--lemonade-onsignal);
+  --flare: var(--lemonade-flare);
+  --onflare: var(--lemonade-onflare);
+  --alert: var(--lemonade-alert);
+  --night: var(--lemonade-night);
+  --nightink: var(--lemonade-nightink);
+  --karina: var(--lemonade-karina);
+  --giselle: var(--lemonade-giselle);
+  --winter: var(--lemonade-winter);
+  --ningning: var(--lemonade-ningning);
+  --corner: var(--lemonade-corner);
+  --glow: var(--lemonade-glow);
+  --face: var(--font-gothic);
+  --prompt: var(--lemonade-signal);
+  --term-alert: var(--lemonade-alert);
+  --term-ok: var(--lemonade-winter);
+  --term-dim: var(--lemonade-mute);
+}
+[data-era="kisstell"] {
+  --ground: var(--kisstell-ground);
+  --raise: var(--kisstell-raise);
+  --line: var(--kisstell-line);
+  --edge: var(--kisstell-edge);
+  --ink: var(--kisstell-ink);
+  --mute: var(--kisstell-mute);
+  --signal: var(--kisstell-signal);
+  --onsignal: var(--kisstell-onsignal);
+  --flare: var(--kisstell-flare);
+  --onflare: var(--kisstell-onflare);
+  --alert: var(--kisstell-alert);
+  --night: var(--kisstell-night);
+  --nightink: var(--kisstell-nightink);
+  --karina: var(--kisstell-karina);
+  --giselle: var(--kisstell-giselle);
+  --winter: var(--kisstell-winter);
+  --ningning: var(--kisstell-ningning);
+  --corner: var(--kisstell-corner);
+  --glow: var(--kisstell-glow);
+  --face: var(--font-pop);
+  --prompt: var(--kisstell-ningning);
+  --term-alert: var(--kisstell-giselle);
+  --term-ok: var(--kisstell-winter);
+  --term-dim: var(--kisstell-nightink);
+}
+.f-ground { fill: var(--ground); } .s-ground { stroke: var(--ground); } .c-ground { color: var(--ground); } .b-ground { background: var(--ground); }
+.f-raise { fill: var(--raise); } .s-raise { stroke: var(--raise); } .c-raise { color: var(--raise); } .b-raise { background: var(--raise); }
+.f-line { fill: var(--line); } .s-line { stroke: var(--line); } .c-line { color: var(--line); } .b-line { background: var(--line); }
+.f-edge { fill: var(--edge); } .s-edge { stroke: var(--edge); } .c-edge { color: var(--edge); } .b-edge { background: var(--edge); }
+.f-ink { fill: var(--ink); } .s-ink { stroke: var(--ink); } .c-ink { color: var(--ink); } .b-ink { background: var(--ink); }
+.f-mute { fill: var(--mute); } .s-mute { stroke: var(--mute); } .c-mute { color: var(--mute); } .b-mute { background: var(--mute); }
+.f-signal { fill: var(--signal); } .s-signal { stroke: var(--signal); } .c-signal { color: var(--signal); } .b-signal { background: var(--signal); }
+.f-onsignal { fill: var(--onsignal); } .s-onsignal { stroke: var(--onsignal); } .c-onsignal { color: var(--onsignal); } .b-onsignal { background: var(--onsignal); }
+.f-flare { fill: var(--flare); } .s-flare { stroke: var(--flare); } .c-flare { color: var(--flare); } .b-flare { background: var(--flare); }
+.f-onflare { fill: var(--onflare); } .s-onflare { stroke: var(--onflare); } .c-onflare { color: var(--onflare); } .b-onflare { background: var(--onflare); }
+.f-alert { fill: var(--alert); } .s-alert { stroke: var(--alert); } .c-alert { color: var(--alert); } .b-alert { background: var(--alert); }
+.f-night { fill: var(--night); } .s-night { stroke: var(--night); } .c-night { color: var(--night); } .b-night { background: var(--night); }
+.f-nightink { fill: var(--nightink); } .s-nightink { stroke: var(--nightink); } .c-nightink { color: var(--nightink); } .b-nightink { background: var(--nightink); }
+.f-karina { fill: var(--karina); } .s-karina { stroke: var(--karina); } .c-karina { color: var(--karina); } .b-karina { background: var(--karina); }
+.f-giselle { fill: var(--giselle); } .s-giselle { stroke: var(--giselle); } .c-giselle { color: var(--giselle); } .b-giselle { background: var(--giselle); }
+.f-winter { fill: var(--winter); } .s-winter { stroke: var(--winter); } .c-winter { color: var(--winter); } .b-winter { background: var(--winter); }
+.f-ningning { fill: var(--ningning); } .s-ningning { stroke: var(--ningning); } .c-ningning { color: var(--ningning); } .b-ningning { background: var(--ningning); }
+.f-prompt { fill: var(--prompt); } .s-prompt { stroke: var(--prompt); } .c-prompt { color: var(--prompt); } .b-prompt { background: var(--prompt); }
+.ae-era { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 22px; }
+.ae-era *, .ae-era *::before, .ae-era *::after { box-sizing: border-box; }
+.ae-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 38px; padding: 9px 18px; border-radius: min(var(--corner), 19px);
+  font: 600 13px/16px var(--font-sans); letter-spacing: .02em; border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: transform .12s ease-out, box-shadow .15s ease-out, background-color .15s ease-out; }
+.ae-btn:focus-visible { outline: 2px solid var(--edge); outline-offset: 2px; }
+.ae-btn:active { transform: translateY(1px); }
+.ae-btn--signal { background: var(--signal); color: var(--onsignal); border-color: var(--signal); box-shadow: var(--glow); }
+.ae-btn--flare { background: var(--flare); color: var(--onflare); border-color: var(--flare); }
+.ae-btn--line { background: transparent; color: var(--ink); border-color: var(--edge); }
+.ae-btn--line:hover { background: var(--raise); }
+.ae-btn--ghost { background: transparent; color: var(--ink); padding-inline: 4px; text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.ae-btn--sm { min-height: 28px; padding: 5px 12px; font-size: 12px; }
+.ae-btn[disabled] { opacity: .4; box-shadow: none; cursor: not-allowed; }
+
+
+/* Savage after dark: the P.O.S side of Savage. Put data-mode="dark" next to data-era="savage". Roles not listed keep Savage's values. */
+[data-era="savage"][data-mode="dark"] {
+  --ground: color-mix(in srgb, var(--savage-night) 90%, var(--savage-signal));
+  --raise: color-mix(in srgb, var(--savage-night) 82%, var(--savage-mute));
+  --line: color-mix(in srgb, var(--savage-edge) 38%, var(--savage-night));
+  --edge: var(--savage-edge);
+  --ink: var(--savage-ground);
+  --mute: color-mix(in srgb, var(--savage-line) 70%, var(--savage-night));
+  --alert: color-mix(in srgb, var(--savage-alert) 70%, var(--savage-raise));
+  --glow: 0 0 0 1px color-mix(in srgb, var(--savage-flare) 60%, transparent), 0 0 48px color-mix(in srgb, var(--savage-flare) 36%, transparent);
+}
