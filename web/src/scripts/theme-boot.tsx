@@ -94,6 +94,14 @@ export function ThemeBootScript() {
         root.classList.toggle("dark", resolvedMode === "dark");
         root.setAttribute("data-theme-mode", mode);
         root.setAttribute("data-theme-preset", preset);
+        // æ-CONSOLE era layer: synk preset renders .aec surfaces in Savage after dark
+        if (preset === "synk") {
+          root.setAttribute("data-era", "savage");
+          root.setAttribute("data-mode", "dark");
+        } else {
+          root.removeAttribute("data-era");
+          root.removeAttribute("data-mode");
+        }
         root.setAttribute("data-font", font);
         root.setAttribute("data-content-layout", contentLayout);
         root.setAttribute("data-navbar-style", navbarStyle);

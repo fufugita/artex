@@ -18,6 +18,7 @@ import {
   Settings2,
   ShieldAlert,
   Sparkles,
+  Swords,
   Target,
   Terminal,
   Wrench,
@@ -67,6 +68,7 @@ export const sidebarItems: NavGroup[] = [
     label: "Functions",
     items: [
       { id: "dashboard", title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+      { id: "engagement", title: "Engagement", url: "/engagement", icon: Swords },
       { id: "chat", title: "Chat", url: "/chat", icon: MessageSquare },
       { id: "tasks", title: "Tasks", url: "/function/tasks", icon: Target },
       { id: "findings", title: "Findings", url: "/function/findings", icon: Bug },

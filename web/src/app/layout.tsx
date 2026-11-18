@@ -25,6 +25,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       lang="en"
       data-theme-mode={theme_mode}
       data-theme-preset={theme_preset}
+      data-era="savage"
+      data-mode="dark"
       data-content-layout={content_layout}
       data-navbar-style={navbar_style}
       data-sidebar-variant={sidebar_variant}
@@ -35,6 +37,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <head>
         {/* Applies theme and layout preferences on load to avoid flicker and unnecessary server rerenders. */}
         <ThemeBootScript />
+        {/* æ-CONSOLE design layer (era tokens + core + console screens), served from /public/aec */}
+        <link rel="stylesheet" href="/aec/css/tokens.css" />
+        <link rel="stylesheet" href="/aec/css/aespa-core.css" />
+        <link rel="stylesheet" href="/aec/css/console.css" />
       </head>
       <body className={`${fontVars} min-h-screen antialiased`}>
         <TooltipProvider>

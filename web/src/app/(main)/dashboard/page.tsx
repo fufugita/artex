@@ -42,6 +42,8 @@ import type {
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+import { SynkHeader } from "./_components/synk-header";
+
 // ── chart constants ───────────────────────────────────────────────────────────
 
 const dailyTrendConfig = {
@@ -494,6 +496,20 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 pb-6">
+      {/* ── æ-CONSOLE header (era skin from the design kit) ── */}
+      <div className="ae-era" data-era="savage" data-mode="dark">
+        <SynkHeader
+          synkPercent={(() => {
+            const active = tasks.filter((t) => t.status === "running").length;
+            const gates = pending.length;
+            if (active === 0) return 100;
+            return Math.max(20, 100 - Math.round((gates / Math.max(1, active)) * 100));
+          })()}
+          gateCount={pending.length}
+          crumbs="overview"
+        />
+      </div>
+
       {/* ── Header ── */}
       <div>
         <div>
