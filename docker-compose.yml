@@ -64,6 +64,12 @@ services:
       # skill changes require no image rebuild — the container reads the host copy.
       - ./skills:/app/skills
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+    mem_limit: 12g
 
 volumes:
   pgdata:
