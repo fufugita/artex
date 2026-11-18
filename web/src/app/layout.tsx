@@ -41,6 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <link rel="stylesheet" href="/aec/css/tokens.css" />
         <link rel="stylesheet" href="/aec/css/aespa-core.css" />
         <link rel="stylesheet" href="/aec/css/console.css" />
+        <link rel="stylesheet" href="/aec/css/shell.css" />
       </head>
       <body className={`${fontVars} min-h-screen antialiased`}>
         <TooltipProvider>

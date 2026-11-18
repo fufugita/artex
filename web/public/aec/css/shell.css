@@ -1,0 +1,19 @@
+/* æ-CONSOLE shell typography: the kit's Sora for UI text, Unbounded for display headings.
+   The fonts are served from /aec/fonts (design kit) and declared in tokens.css. */
+
+[data-theme-preset="synk"] body {
+  font-family: var(--font-sans, "Sora"), system-ui, sans-serif;
+  font-feature-settings: "ss01" on, "cv01" on;
+}
+
+[data-theme-preset="synk"] h1,
+[data-theme-preset="synk"] h2 {
+  font-family: var(--font-display, "Unbounded"), var(--font-sans, sans-serif);
+  letter-spacing: -0.02em;
+}
+
+[data-theme-preset="synk"] .tabular-nums,
+[data-theme-preset="synk"] code,
+[data-theme-preset="synk"] pre {
+  font-family: var(--font-mono, "JetBrains Mono"), ui-monospace, monospace;
+}
