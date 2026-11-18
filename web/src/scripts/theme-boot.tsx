@@ -6,6 +6,7 @@
  * Runs early in <head> to apply the correct data attributes before hydration,
  * preventing layout or theme flicker and keeping RootLayout fully static.
  */
+import { CONSOLE_ERAS, ERA_STORAGE_KEY } from "@/lib/console-era";
 import { PREFERENCE_DEFAULTS, PREFERENCE_PERSISTENCE } from "@/lib/preferences/preferences-config";
 
 export function ThemeBootScript() {
@@ -28,6 +29,9 @@ export function ThemeBootScript() {
     sidebar_variant: PREFERENCE_DEFAULTS.sidebar_variant,
     sidebar_collapsible: PREFERENCE_DEFAULTS.sidebar_collapsible,
   });
+
+  const consoleEras = JSON.stringify(CONSOLE_ERAS);
+  const eraKey = JSON.stringify(ERA_STORAGE_KEY);
 
   const code = `
     (function () {
@@ -94,11 +98,12 @@ export function ThemeBootScript() {
         root.classList.toggle("dark", resolvedMode === "dark");
         root.setAttribute("data-theme-mode", mode);
         root.setAttribute("data-theme-preset", preset);
-        // æ-CONSOLE era layer: synk preset renders .aec surfaces in Savage after dark
+        // æ-CONSOLE era layer: the synk preset renders the app in a dark-ground era, Savage after dark by default
         if (preset === "synk") {
+          var ERAS = ${consoleEras};
           var era = null;
-          try { era = window.localStorage.getItem("naevis_era"); } catch {}
-          root.setAttribute("data-era", era || "savage");
+          try { era = window.localStorage.getItem(${eraKey}); } catch {}
+          root.setAttribute("data-era", ERAS.indexOf(era) >= 0 ? era : "savage");
           root.setAttribute("data-mode", "dark");
         } else {
           root.removeAttribute("data-era");

@@ -181,7 +181,7 @@ export function FindingsTable({
 
   return (
     /* Fixed column widths keep expanded content from stretching the table; narrow screens scroll horizontally inside the table only. */
-    <Table className="min-w-[60rem] table-fixed">
+    <Table className="min-w-[66rem] table-fixed">
       <TableHeader>
         <TableRow>
           <TableHead className="w-8">
@@ -192,13 +192,13 @@ export function FindingsTable({
             />
           </TableHead>
           <TableHead className="w-8" />
-          <TableHead className="w-20">Severity</TableHead>
+          <TableHead className="w-28">Severity</TableHead>
           <TableHead>Vulnerability</TableHead>
-          <TableHead className="w-44">Asset</TableHead>
-          <TableHead className="w-28">Status</TableHead>
+          <TableHead className="w-40">Asset</TableHead>
+          <TableHead className="w-36">Status</TableHead>
           <TableHead className="w-32">Task</TableHead>
           <TableHead className="w-24">Time</TableHead>
-          <TableHead className="w-48">Actions</TableHead>
+          <TableHead className="w-56">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

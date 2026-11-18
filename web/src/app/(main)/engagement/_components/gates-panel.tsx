@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { toast } from "sonner";
 
+import { useConsoleEra } from "@/hooks/use-console-era";
 import { api } from "@/lib/api";
 import type { InterceptPending } from "@/lib/types";
 
@@ -13,6 +14,7 @@ import type { InterceptPending } from "@/lib/types";
  * deliberate: reject is the first action; Enter never approves.
  */
 export function GatesPanel() {
+  const era = useConsoleEra();
   const [pending, setPending] = React.useState<InterceptPending[]>([]);
   const [loaded, setLoaded] = React.useState(false);
   const [busy, setBusy] = React.useState<number | null>(null);
@@ -48,7 +50,7 @@ export function GatesPanel() {
 
   if (!loaded) {
     return (
-      <div className="ae-era" data-era="savage" data-mode="dark">
+      <div className="ae-era" data-era={era} data-mode="dark">
         <section className="aec-panel">
           <p className="aec-lede">reading the gates…</p>
         </section>
@@ -57,7 +59,7 @@ export function GatesPanel() {
   }
   if (pending.length === 0) {
     return (
-      <div className="ae-era" data-era="savage" data-mode="dark">
+      <div className="ae-era" data-era={era} data-mode="dark">
         <section className="aec-panel">
           <div className="aec-head">
             <div>
@@ -72,7 +74,7 @@ export function GatesPanel() {
     );
   }
   return (
-    <div className="ae-era" data-era="savage" data-mode="dark">
+    <div className="ae-era" data-era={era} data-mode="dark">
       {pending.map((p, i) => (
         <section className="aec-gate aec-gate--big" key={p.id} aria-labelledby={`gate-${p.id}`}>
           <span className="aec-gate__deco" aria-hidden="true" />

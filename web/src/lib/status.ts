@@ -126,3 +126,65 @@ export type StatusDomain = keyof typeof maps;
 export function statusMeta(domain: StatusDomain, key: string): StatusMeta {
   return maps[domain][key] ?? { label: key, tone: "neutral" };
 }
+
+// æ-CONSOLE chips. Under the synk preset in a dark era, StatusBadge is restyled into the kit's chip
+// (public/aec/css/savage-after-dark.css §8): state = glyph + word + fill mode, never colour alone.
+// ▸ run · æ queued / planned · ● waiting · ■ held · ✓ done (quiet) · ✓ confirmed (bright) · ✗ failed · ✗ dismissed.
+// Severity is the kit's three-bar meter. The flare (the human gate) is never used here.
+export type KitChip = "run" | "queued" | "plan" | "wait" | "held" | "done" | "approved" | "fail" | "dismissed" | "sev";
+
+const kitGlyph: Record<Exclude<KitChip, "sev">, string> = {
+  run: "▸",
+  queued: "æ",
+  plan: "æ",
+  wait: "●",
+  held: "■",
+  done: "✓",
+  approved: "✓",
+  fail: "✗",
+  dismissed: "✗",
+};
+
+const kitChips: Record<Exclude<StatusDomain, "severity">, Record<string, Exclude<KitChip, "sev">>> = {
+  intent: {
+    open: "plan",
+    running: "run",
+    paused: "held",
+    done: "done",
+    blocked: "fail",
+    exhausted: "held",
+    stopped: "dismissed",
+    deleted: "dismissed",
+  },
+  task: {
+    created: "plan",
+    queued: "queued",
+    running: "run",
+    paused: "held",
+    done: "done",
+    failed: "fail",
+    timeout: "fail",
+  },
+  finding: {
+    pending: "wait",
+    in_progress: "run",
+    confirmed: "approved",
+    resolved: "done",
+    fixed: "done",
+    false_positive: "dismissed",
+    ignored: "dismissed",
+    duplicate: "dismissed",
+    risk_accepted: "held",
+  },
+  engine: { exploring: "run", paused: "held", stalled: "fail", idle: "queued" },
+  goal: { open: "run", met: "done", abandoned: "dismissed" },
+  audit: { allow: "approved", block: "fail" },
+  node: { observed: "plan", confirmed: "approved", tombstoned: "dismissed" },
+  delivery: { pending: "queued", sending: "run", sent: "done", failed: "fail", skipped: "dismissed" },
+};
+
+export function kitStatus(domain: StatusDomain, key: string): { chip: KitChip; glyph: string } {
+  if (domain === "severity") return { chip: "sev", glyph: "" };
+  const chip = kitChips[domain][key] ?? "wait";
+  return { chip, glyph: kitGlyph[chip] };
+}

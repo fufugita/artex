@@ -722,7 +722,7 @@ function ApprovalTable({
     });
   }
   return (
-    <Table className="table-fixed" aria-label={label}>
+    <Table className="min-w-[60rem] table-fixed" aria-label={label}>
       <TableHeader>
         <TableRow>
           {selection ? (
@@ -743,7 +743,7 @@ function ApprovalTable({
           <TableHead className="hidden md:table-cell">Source</TableHead>
           <TableHead className="hidden lg:table-cell">Matched rule</TableHead>
           <TableHead className="hidden xl:table-cell">Arguments</TableHead>
-          <TableHead className="w-24">Status</TableHead>
+          <TableHead className="w-36">Status</TableHead>
           <TableHead className="hidden w-24 lg:table-cell">Decided by</TableHead>
           <TableHead className="hidden w-36 lg:table-cell">Requested at</TableHead>
           <TableHead className="hidden w-36 xl:table-cell">Decided at</TableHead>

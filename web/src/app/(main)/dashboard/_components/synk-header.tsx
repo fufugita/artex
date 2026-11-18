@@ -2,6 +2,9 @@
 
 import * as React from "react";
 
+import { useConsoleEra } from "@/hooks/use-console-era";
+import { CONSOLE_ERAS, setConsoleEra } from "@/lib/console-era";
+
 type SynkHeaderProps = {
   synkPercent: number;
   gateCount: number;
@@ -14,81 +17,55 @@ type SynkHeaderProps = {
  * (css/aespa-core.css + css/console.css), loaded globally in layout.tsx.
  * The SYNK line collapses to a single white line at 100% and fans out as
  * seats diverge — amplitude scales with (100 - synkPercent).
+ * The brand mark cycles the dark-ground eras; the whole app follows the era
+ * on <html> (public/aec/css/savage-after-dark.css).
  */
-const ERAS = [
-  "savage",
-  "ice",
-  "mamba",
-  "nextlevel",
-  "dct",
-  "girls",
-  "myworld",
-  "drama",
-  "armageddon",
-  "whiplash",
-  "dirtywork",
-  "richman",
-  "lemonade",
-  "kisstell",
-] as const;
-
 export function SynkHeader({ synkPercent, gateCount, crumbs }: SynkHeaderProps) {
   const phase = React.useMemo(() => buildSynkPath(synkPercent), [synkPercent]);
-  const [era, setEra] = React.useState<(typeof ERAS)[number]>("savage");
-
-  React.useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("naevis_era");
-      if (saved && (ERAS as readonly string[]).includes(saved)) {
-        setEra(saved as (typeof ERAS)[number]);
-      }
-    } catch {
-      /* localStorage unavailable — keep default era */
-    }
-  }, []);
+  const era = useConsoleEra();
 
   const cycleEra = () => {
-    const next = ERAS[(ERAS.indexOf(era) + 1) % ERAS.length];
-    setEra(next);
-    try {
-      window.localStorage.setItem("naevis_era", next);
-    } catch {
-      /* localStorage unavailable — era not persisted */
-    }
-    document.documentElement.setAttribute("data-era", next);
+    setConsoleEra(CONSOLE_ERAS[(CONSOLE_ERAS.indexOf(era) + 1) % CONSOLE_ERAS.length]);
   };
 
   return (
-    <header className="aec-top">
-      <button className="aec-brand" type="button" title={`era: ${era} (click to cycle)`} onClick={cycleEra}>
-        æ
-      </button>
-      <span className="aec-world">{era}</span>
-      <span className="aec-crumbs">
-        naevis <span aria-hidden="true">/</span> <b>{crumbs}</b> <span aria-hidden="true">/</span> live
-      </span>
-      <div
-        className="aec-synk"
-        role="img"
-        aria-label={`SYNK ${synkPercent} percent: seats ${synkPercent >= 99 ? "in phase" : "diverging"}`}
-      >
-        <svg viewBox="0 0 220 22" aria-hidden="true">
-          {(["s-karina", "s-giselle", "s-winter", "s-ningning"] as const).map((cls, i) => (
-            <path key={cls} className={cls} d={synkPath(phase[i])} />
-          ))}
-          <path className="m" d="M176 11 L220 11" />
-        </svg>
-        <span className="aec-synk__v">SYNK {synkPercent}%</span>
-      </div>
-      <div className="aec-tray">
-        <a className="aec-gatecount" href="/engagement" title="Review the gates">
-          ■ {gateCount} GATE
-        </a>
-        <a className="aec-key" href="/system/settings" title="Console settings">
-          ⌘K
-        </a>
-      </div>
-    </header>
+    <div className="ae-era" data-era={era} data-mode="dark">
+      <header className="aec-top">
+        <button className="aec-brand" type="button" title={`era: ${era} (click to cycle)`} onClick={cycleEra}>
+          æ
+        </button>
+        <span className="aec-world">{era === "savage" ? "savage after dark" : era}</span>
+        <span className="aec-crumbs">
+          naevis <span aria-hidden="true">/</span> <b>{crumbs}</b> <span aria-hidden="true">/</span> live
+        </span>
+        <div
+          className="aec-synk"
+          role="img"
+          aria-label={`SYNK ${synkPercent} percent: seats ${synkPercent >= 99 ? "in phase" : "diverging"}`}
+        >
+          <svg viewBox="0 0 220 22" aria-hidden="true">
+            {(["s-karina", "s-giselle", "s-winter", "s-ningning"] as const).map((cls, i) => (
+              <path key={cls} className={cls} d={synkPath(phase[i])} />
+            ))}
+            <path className="m" d="M176 11 L220 11" />
+          </svg>
+          <span className="aec-synk__v">SYNK {synkPercent}%</span>
+        </div>
+        <div className="aec-tray">
+          <a className="aec-gatecount" href="/engagement" title="Review the gates">
+            ■ {gateCount} GATE
+          </a>
+          <button
+            className="aec-key"
+            type="button"
+            title="Open the command palette (⌘J)"
+            onClick={() => window.dispatchEvent(new CustomEvent("naevis:open-palette"))}
+          >
+            ⌘K
+          </button>
+        </div>
+      </header>
+    </div>
   );
 }
 

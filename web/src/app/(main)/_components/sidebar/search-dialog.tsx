@@ -93,6 +93,13 @@ export function SearchDialog() {
     return () => document.removeEventListener("keydown", down);
   }, []);
 
+  // æ header tray (⌘K) opens the palette via this event (dashboard page).
+  React.useEffect(() => {
+    const open = () => setOpen(true);
+    window.addEventListener("naevis:open-palette", open);
+    return () => window.removeEventListener("naevis:open-palette", open);
+  }, []);
+
   const handleOpenChange = (value: boolean) => {
     setOpen(value);
     if (!value) setQuery("");

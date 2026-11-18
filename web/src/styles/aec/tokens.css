@@ -469,98 +469,98 @@
 }
 @font-face {
   font-family: "Unbounded";
-  src: url("fonts/Unbounded-Variable.woff2") format("woff2");
+  src: url("../fonts/Unbounded-Variable.woff2") format("woff2");
   font-weight: 200 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Sora";
-  src: url("fonts/Sora-Variable.woff2") format("woff2");
+  src: url("../fonts/Sora-Variable.woff2") format("woff2");
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "JetBrains Mono";
-  src: url("fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  src: url("../fonts/JetBrainsMono-Variable.woff2") format("woff2");
   font-weight: 100 800;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Grenze Gotisch";
-  src: url("fonts/GrenzeGotisch-Variable.woff2") format("woff2");
+  src: url("../fonts/GrenzeGotisch-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni Moda";
-  src: url("fonts/BodoniModa-Variable.woff2") format("woff2");
+  src: url("../fonts/BodoniModa-Variable.woff2") format("woff2");
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Bodoni Moda";
-  src: url("fonts/BodoniModa-Italic-Variable.woff2") format("woff2");
+  src: url("../fonts/BodoniModa-Italic-Variable.woff2") format("woff2");
   font-weight: 400 900;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: "Silkscreen";
-  src: url("fonts/Silkscreen-Regular.woff2") format("woff2");
+  src: url("../fonts/Silkscreen-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Silkscreen";
-  src: url("fonts/Silkscreen-Bold.woff2") format("woff2");
+  src: url("../fonts/Silkscreen-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Special Elite";
-  src: url("fonts/SpecialElite-Regular.woff2") format("woff2");
+  src: url("../fonts/SpecialElite-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Michroma";
-  src: url("fonts/Michroma-Regular.woff2") format("woff2");
+  src: url("../fonts/Michroma-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Big Shoulders Display";
-  src: url("fonts/BigShouldersDisplay-Variable.woff2") format("woff2");
+  src: url("../fonts/BigShouldersDisplay-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Big Shoulders Stencil Display";
-  src: url("fonts/BigShouldersStencilDisplay-Variable.woff2") format("woff2");
+  src: url("../fonts/BigShouldersStencilDisplay-Variable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "New Rocker";
-  src: url("fonts/NewRocker-Regular.woff2") format("woff2");
+  src: url("../fonts/NewRocker-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Mochiy Pop One";
-  src: url("fonts/MochiyPopOne-Latin.woff2") format("woff2");
+  src: url("../fonts/MochiyPopOne-Latin.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { useConsoleEra } from "@/hooks/use-console-era";
+
 type EngagementFinding = {
   id: string;
   title: string;
@@ -25,6 +27,7 @@ type EngagementState = {
  * Renders in æ-CONSOLE kit markup (aec-* classes from console.css).
  */
 export function EngagementPanel() {
+  const era = useConsoleEra();
   const [state, setState] = React.useState<EngagementState | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [spend, setSpend] = React.useState<number | null>(null);
@@ -43,7 +46,7 @@ export function EngagementPanel() {
 
   if (error) {
     return (
-      <div className="ae-era" data-era="savage" data-mode="dark">
+      <div className="ae-era" data-era={era} data-mode="dark">
         <section className="aec-panel">
           <div className="aec-head">
             <div>
@@ -58,7 +61,7 @@ export function EngagementPanel() {
   }
   if (!state) {
     return (
-      <div className="ae-era" data-era="savage" data-mode="dark">
+      <div className="ae-era" data-era={era} data-mode="dark">
         <section className="aec-panel">
           <p className="aec-lede">reading engagement state…</p>
         </section>
@@ -67,7 +70,7 @@ export function EngagementPanel() {
   }
   const verified = state.findings.filter((f) => f.verified).length;
   return (
-    <div className="ae-era" data-era="savage" data-mode="dark">
+    <div className="ae-era" data-era={era} data-mode="dark">
       <section className="aec-panel">
         <div className="aec-head">
           <div>

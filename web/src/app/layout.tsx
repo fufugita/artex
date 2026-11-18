@@ -42,6 +42,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <link rel="stylesheet" href="/aec/css/aespa-core.css" />
         <link rel="stylesheet" href="/aec/css/console.css" />
         <link rel="stylesheet" href="/aec/css/shell.css" />
+        {/* Savage after dark: the app's own theme and parts mapped onto the era roles; loaded last */}
+        <link rel="stylesheet" href="/aec/css/savage-after-dark.css" />
       </head>
       <body className={`${fontVars} min-h-screen antialiased`}>
         <TooltipProvider>

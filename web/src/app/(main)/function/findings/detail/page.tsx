@@ -50,7 +50,7 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
   return (
     <div className="flex items-start justify-between gap-3 py-2.5">
       <span className="shrink-0 pt-0.5 text-muted-foreground text-xs">{label}</span>
-      <div className="flex min-w-0 flex-col items-end gap-1 text-right text-sm">{children}</div>
+      <div className="flex min-w-0 flex-col items-end gap-1 text-right text-sm [&>*]:max-w-full">{children}</div>
     </div>
   );
 }
@@ -62,6 +62,7 @@ function FindingDetailInner() {
   const [finding, setFinding] = React.useState<Finding | null>(null);
   const [loaded, setLoaded] = React.useState(false);
   const [tab, setTab] = React.useState("overview");
+  const [pushing, setPushing] = React.useState(false);
 
   const load = React.useCallback(() => {
     if (!id) {
@@ -355,6 +356,43 @@ function FindingDetailInner() {
                 {/* Found at */}
                 <FieldRow label="Found at">
                   <span className="tabular-nums">{fmtTime(finding.ts)}</span>
+                </FieldRow>
+
+                {/* naevis engagement trail: push the finding to the operator's ledger */}
+                <FieldRow label="naevis">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7"
+                    disabled={pushing}
+                    onClick={async () => {
+                      setPushing(true);
+                      try {
+                        const r = await fetch(
+                          `${process.env.NEXT_PUBLIC_NAEVIS_BRIDGE || "http://127.0.0.1:9876"}/finding`,
+                          {
+                            method: "POST",
+                            headers: { "content-type": "application/json" },
+                            body: JSON.stringify({
+                              title: finding.name || finding.vulnclass,
+                              severity: finding.severity,
+                              target: finding.assets?.[0]?.label || "unknown",
+                              evidence: finding.evidence,
+                            }),
+                          },
+                        );
+                        const d = (await r.json()) as { ok?: boolean; id?: string; error?: string };
+                        if (!r.ok || !d.ok) throw new Error(d.error || `HTTP ${r.status}`);
+                        toast.success(`Pushed to naevis as ${d.id}`);
+                      } catch (e) {
+                        toast.error(`naevis push failed: ${(e as Error).message}`);
+                      } finally {
+                        setPushing(false);
+                      }
+                    }}
+                  >
+                    Push to naevis
+                  </Button>
                 </FieldRow>
               </CardContent>
             </Card>
