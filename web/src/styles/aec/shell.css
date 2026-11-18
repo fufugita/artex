@@ -3,7 +3,9 @@
 
 [data-theme-preset="synk"] body {
   font-family: var(--font-sans, "Sora"), system-ui, sans-serif;
-  font-feature-settings: "ss01" on, "cv01" on;
+  font-feature-settings:
+    "ss01" on,
+    "cv01" on;
 }
 
 [data-theme-preset="synk"] h1,
