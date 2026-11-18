@@ -1,6 +1,7 @@
 /* AESPA core for the æ-CONSOLE: era role mapping for all fourteen worlds, Savage after dark, paint utilities, ae-era and ae-btn.
    The same rules as the AESPA design system's components/bundle.css, without its desktop and web-hero templates. */
-:root, [data-era="ice"] {
+:root,
+[data-era="ice"] {
   --ground: var(--ice-ground);
   --raise: var(--ice-raise);
   --line: var(--ice-line);
@@ -364,39 +365,297 @@
   --term-ok: var(--kisstell-winter);
   --term-dim: var(--kisstell-nightink);
 }
-.f-ground { fill: var(--ground); } .s-ground { stroke: var(--ground); } .c-ground { color: var(--ground); } .b-ground { background: var(--ground); }
-.f-raise { fill: var(--raise); } .s-raise { stroke: var(--raise); } .c-raise { color: var(--raise); } .b-raise { background: var(--raise); }
-.f-line { fill: var(--line); } .s-line { stroke: var(--line); } .c-line { color: var(--line); } .b-line { background: var(--line); }
-.f-edge { fill: var(--edge); } .s-edge { stroke: var(--edge); } .c-edge { color: var(--edge); } .b-edge { background: var(--edge); }
-.f-ink { fill: var(--ink); } .s-ink { stroke: var(--ink); } .c-ink { color: var(--ink); } .b-ink { background: var(--ink); }
-.f-mute { fill: var(--mute); } .s-mute { stroke: var(--mute); } .c-mute { color: var(--mute); } .b-mute { background: var(--mute); }
-.f-signal { fill: var(--signal); } .s-signal { stroke: var(--signal); } .c-signal { color: var(--signal); } .b-signal { background: var(--signal); }
-.f-onsignal { fill: var(--onsignal); } .s-onsignal { stroke: var(--onsignal); } .c-onsignal { color: var(--onsignal); } .b-onsignal { background: var(--onsignal); }
-.f-flare { fill: var(--flare); } .s-flare { stroke: var(--flare); } .c-flare { color: var(--flare); } .b-flare { background: var(--flare); }
-.f-onflare { fill: var(--onflare); } .s-onflare { stroke: var(--onflare); } .c-onflare { color: var(--onflare); } .b-onflare { background: var(--onflare); }
-.f-alert { fill: var(--alert); } .s-alert { stroke: var(--alert); } .c-alert { color: var(--alert); } .b-alert { background: var(--alert); }
-.f-night { fill: var(--night); } .s-night { stroke: var(--night); } .c-night { color: var(--night); } .b-night { background: var(--night); }
-.f-nightink { fill: var(--nightink); } .s-nightink { stroke: var(--nightink); } .c-nightink { color: var(--nightink); } .b-nightink { background: var(--nightink); }
-.f-karina { fill: var(--karina); } .s-karina { stroke: var(--karina); } .c-karina { color: var(--karina); } .b-karina { background: var(--karina); }
-.f-giselle { fill: var(--giselle); } .s-giselle { stroke: var(--giselle); } .c-giselle { color: var(--giselle); } .b-giselle { background: var(--giselle); }
-.f-winter { fill: var(--winter); } .s-winter { stroke: var(--winter); } .c-winter { color: var(--winter); } .b-winter { background: var(--winter); }
-.f-ningning { fill: var(--ningning); } .s-ningning { stroke: var(--ningning); } .c-ningning { color: var(--ningning); } .b-ningning { background: var(--ningning); }
-.f-prompt { fill: var(--prompt); } .s-prompt { stroke: var(--prompt); } .c-prompt { color: var(--prompt); } .b-prompt { background: var(--prompt); }
-.ae-era { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 22px; }
-.ae-era *, .ae-era *::before, .ae-era *::after { box-sizing: border-box; }
-.ae-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 38px; padding: 9px 18px; border-radius: min(var(--corner), 19px);
-  font: 600 13px/16px var(--font-sans); letter-spacing: .02em; border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap;
-  transition: transform .12s ease-out, box-shadow .15s ease-out, background-color .15s ease-out; }
-.ae-btn:focus-visible { outline: 2px solid var(--edge); outline-offset: 2px; }
-.ae-btn:active { transform: translateY(1px); }
-.ae-btn--signal { background: var(--signal); color: var(--onsignal); border-color: var(--signal); box-shadow: var(--glow); }
-.ae-btn--flare { background: var(--flare); color: var(--onflare); border-color: var(--flare); }
-.ae-btn--line { background: transparent; color: var(--ink); border-color: var(--edge); }
-.ae-btn--line:hover { background: var(--raise); }
-.ae-btn--ghost { background: transparent; color: var(--ink); padding-inline: 4px; text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: 5px; }
-.ae-btn--sm { min-height: 28px; padding: 5px 12px; font-size: 12px; }
-.ae-btn[disabled] { opacity: .4; box-shadow: none; cursor: not-allowed; }
-
+.f-ground {
+  fill: var(--ground);
+}
+.s-ground {
+  stroke: var(--ground);
+}
+.c-ground {
+  color: var(--ground);
+}
+.b-ground {
+  background: var(--ground);
+}
+.f-raise {
+  fill: var(--raise);
+}
+.s-raise {
+  stroke: var(--raise);
+}
+.c-raise {
+  color: var(--raise);
+}
+.b-raise {
+  background: var(--raise);
+}
+.f-line {
+  fill: var(--line);
+}
+.s-line {
+  stroke: var(--line);
+}
+.c-line {
+  color: var(--line);
+}
+.b-line {
+  background: var(--line);
+}
+.f-edge {
+  fill: var(--edge);
+}
+.s-edge {
+  stroke: var(--edge);
+}
+.c-edge {
+  color: var(--edge);
+}
+.b-edge {
+  background: var(--edge);
+}
+.f-ink {
+  fill: var(--ink);
+}
+.s-ink {
+  stroke: var(--ink);
+}
+.c-ink {
+  color: var(--ink);
+}
+.b-ink {
+  background: var(--ink);
+}
+.f-mute {
+  fill: var(--mute);
+}
+.s-mute {
+  stroke: var(--mute);
+}
+.c-mute {
+  color: var(--mute);
+}
+.b-mute {
+  background: var(--mute);
+}
+.f-signal {
+  fill: var(--signal);
+}
+.s-signal {
+  stroke: var(--signal);
+}
+.c-signal {
+  color: var(--signal);
+}
+.b-signal {
+  background: var(--signal);
+}
+.f-onsignal {
+  fill: var(--onsignal);
+}
+.s-onsignal {
+  stroke: var(--onsignal);
+}
+.c-onsignal {
+  color: var(--onsignal);
+}
+.b-onsignal {
+  background: var(--onsignal);
+}
+.f-flare {
+  fill: var(--flare);
+}
+.s-flare {
+  stroke: var(--flare);
+}
+.c-flare {
+  color: var(--flare);
+}
+.b-flare {
+  background: var(--flare);
+}
+.f-onflare {
+  fill: var(--onflare);
+}
+.s-onflare {
+  stroke: var(--onflare);
+}
+.c-onflare {
+  color: var(--onflare);
+}
+.b-onflare {
+  background: var(--onflare);
+}
+.f-alert {
+  fill: var(--alert);
+}
+.s-alert {
+  stroke: var(--alert);
+}
+.c-alert {
+  color: var(--alert);
+}
+.b-alert {
+  background: var(--alert);
+}
+.f-night {
+  fill: var(--night);
+}
+.s-night {
+  stroke: var(--night);
+}
+.c-night {
+  color: var(--night);
+}
+.b-night {
+  background: var(--night);
+}
+.f-nightink {
+  fill: var(--nightink);
+}
+.s-nightink {
+  stroke: var(--nightink);
+}
+.c-nightink {
+  color: var(--nightink);
+}
+.b-nightink {
+  background: var(--nightink);
+}
+.f-karina {
+  fill: var(--karina);
+}
+.s-karina {
+  stroke: var(--karina);
+}
+.c-karina {
+  color: var(--karina);
+}
+.b-karina {
+  background: var(--karina);
+}
+.f-giselle {
+  fill: var(--giselle);
+}
+.s-giselle {
+  stroke: var(--giselle);
+}
+.c-giselle {
+  color: var(--giselle);
+}
+.b-giselle {
+  background: var(--giselle);
+}
+.f-winter {
+  fill: var(--winter);
+}
+.s-winter {
+  stroke: var(--winter);
+}
+.c-winter {
+  color: var(--winter);
+}
+.b-winter {
+  background: var(--winter);
+}
+.f-ningning {
+  fill: var(--ningning);
+}
+.s-ningning {
+  stroke: var(--ningning);
+}
+.c-ningning {
+  color: var(--ningning);
+}
+.b-ningning {
+  background: var(--ningning);
+}
+.f-prompt {
+  fill: var(--prompt);
+}
+.s-prompt {
+  stroke: var(--prompt);
+}
+.c-prompt {
+  color: var(--prompt);
+}
+.b-prompt {
+  background: var(--prompt);
+}
+.ae-era {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+}
+.ae-era *,
+.ae-era *::before,
+.ae-era *::after {
+  box-sizing: border-box;
+}
+.ae-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 38px;
+  padding: 9px 18px;
+  border-radius: min(var(--corner), 19px);
+  font: 600 13px / 16px var(--font-sans);
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.15s ease-out,
+    background-color 0.15s ease-out;
+}
+.ae-btn:focus-visible {
+  outline: 2px solid var(--edge);
+  outline-offset: 2px;
+}
+.ae-btn:active {
+  transform: translateY(1px);
+}
+.ae-btn--signal {
+  background: var(--signal);
+  color: var(--onsignal);
+  border-color: var(--signal);
+  box-shadow: var(--glow);
+}
+.ae-btn--flare {
+  background: var(--flare);
+  color: var(--onflare);
+  border-color: var(--flare);
+}
+.ae-btn--line {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--edge);
+}
+.ae-btn--line:hover {
+  background: var(--raise);
+}
+.ae-btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  padding-inline: 4px;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.ae-btn--sm {
+  min-height: 28px;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+.ae-btn[disabled] {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: not-allowed;
+}
 
 /* Savage after dark: the P.O.S side of Savage. Put data-mode="dark" next to data-era="savage". Roles not listed keep Savage's values. */
 [data-era="savage"][data-mode="dark"] {
@@ -407,5 +666,7 @@
   --ink: var(--savage-ground);
   --mute: color-mix(in srgb, var(--savage-line) 70%, var(--savage-night));
   --alert: color-mix(in srgb, var(--savage-alert) 70%, var(--savage-raise));
-  --glow: 0 0 0 1px color-mix(in srgb, var(--savage-flare) 60%, transparent), 0 0 48px color-mix(in srgb, var(--savage-flare) 36%, transparent);
+  --glow:
+    0 0 0 1px color-mix(in srgb, var(--savage-flare) 60%, transparent),
+    0 0 48px color-mix(in srgb, var(--savage-flare) 36%, transparent);
 }

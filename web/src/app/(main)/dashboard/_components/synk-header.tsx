@@ -18,8 +18,8 @@ type SynkHeaderProps = {
 export function SynkHeader({ synkPercent, gateCount, crumbs }: SynkHeaderProps) {
   const phase = React.useMemo(() => buildSynkPath(synkPercent), [synkPercent]);
   return (
-    <header className="aec-top" aria-label="naevis console">
-      <span className="aec-brand" aria-label="naevis home">
+    <header className="aec-top">
+      <span className="aec-brand" title="naevis">
         æ
       </span>
       <span className="aec-world">Savage</span>
