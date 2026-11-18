@@ -189,6 +189,15 @@ COPY --from=build /out/artex /app/artex
 COPY start.sh /app/start.sh
 RUN chmod +x /app/artex /app/start.sh && mkdir -p /app/keys
 COPY skills/ /app/skills/
+# hexstrike MCP client: stdio bridge to the host's HexStrike REST server
+# (http://172.19.0.1:8889 via the compose bridge gateway). Own venv keeps the
+# three deps (requests, mcp, httpx) off the image python.
+COPY docker/hexstrike-mcp-requirements.txt /tmp/hexstrike-reqs.txt
+RUN set -eux; \
+    python -m venv /opt/hexstrike-mcp; \
+    /opt/hexstrike-mcp/bin/pip install --no-cache-dir -r /tmp/hexstrike-reqs.txt; \
+    rm /tmp/hexstrike-reqs.txt; \
+    /opt/hexstrike-mcp/bin/python -c "import requests, mcp.server.fastmcp" >/dev/null
 # persistence points: data/ (traffic index, task files, transcripts) and keys/ (jwt.key, secret.key, via ARTEX_JWT_KEY_DIR)
 VOLUME ["/app/data", "/app/keys"]
 EXPOSE 8787 8788

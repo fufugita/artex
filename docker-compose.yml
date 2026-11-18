@@ -63,6 +63,9 @@ services:
       # Mount skills/ from the project root into the container (overriding the image's built-in /app/skills);
       # skill changes require no image rebuild — the container reads the host copy.
       - ./skills:/app/skills
+      # hexstrike MCP client script (vendored from MIT-licensed 0x4m4/HexStrike-AI);
+      # talks to the host's HexStrike REST server through the bridge gateway.
+      - ./docker/hexstrike_mcp.py:/opt/hexstrike-mcp/hexstrike_mcp.py:ro
     restart: unless-stopped
     logging:
       driver: json-file

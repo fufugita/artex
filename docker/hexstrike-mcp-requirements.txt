@@ -1,0 +1,5 @@
+# hexstrike MCP client (hexstrike_mcp.py) runtime deps.
+# mcp pinned <2: hexstrike_mcp.py uses the v1 FastMCP API (mcp.server.fastmcp);
+# mcp 2.x renamed it to MCPServer.
+requests>=2.31
+mcp>=1.0,<2
