@@ -96,7 +96,9 @@ export function ThemeBootScript() {
         root.setAttribute("data-theme-preset", preset);
         // æ-CONSOLE era layer: synk preset renders .aec surfaces in Savage after dark
         if (preset === "synk") {
-          root.setAttribute("data-era", "savage");
+          var era = null;
+          try { era = window.localStorage.getItem("naevis_era"); } catch {}
+          root.setAttribute("data-era", era || "savage");
           root.setAttribute("data-mode", "dark");
         } else {
           root.removeAttribute("data-era");

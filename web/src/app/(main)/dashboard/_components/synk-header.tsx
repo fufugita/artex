@@ -15,14 +15,55 @@ type SynkHeaderProps = {
  * The SYNK line collapses to a single white line at 100% and fans out as
  * seats diverge — amplitude scales with (100 - synkPercent).
  */
+const ERAS = [
+  "savage",
+  "ice",
+  "mamba",
+  "nextlevel",
+  "dct",
+  "girls",
+  "myworld",
+  "drama",
+  "armageddon",
+  "whiplash",
+  "dirtywork",
+  "richman",
+  "lemonade",
+  "kisstell",
+] as const;
+
 export function SynkHeader({ synkPercent, gateCount, crumbs }: SynkHeaderProps) {
   const phase = React.useMemo(() => buildSynkPath(synkPercent), [synkPercent]);
+  const [era, setEra] = React.useState<(typeof ERAS)[number]>("savage");
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("naevis_era");
+      if (saved && (ERAS as readonly string[]).includes(saved)) {
+        setEra(saved as (typeof ERAS)[number]);
+      }
+    } catch {
+      /* localStorage unavailable — keep default era */
+    }
+  }, []);
+
+  const cycleEra = () => {
+    const next = ERAS[(ERAS.indexOf(era) + 1) % ERAS.length];
+    setEra(next);
+    try {
+      window.localStorage.setItem("naevis_era", next);
+    } catch {
+      /* localStorage unavailable — era not persisted */
+    }
+    document.documentElement.setAttribute("data-era", next);
+  };
+
   return (
     <header className="aec-top">
-      <span className="aec-brand" title="naevis">
+      <button className="aec-brand" type="button" title={`era: ${era} (click to cycle)`} onClick={cycleEra}>
         æ
-      </span>
-      <span className="aec-world">Savage</span>
+      </button>
+      <span className="aec-world">{era}</span>
       <span className="aec-crumbs">
         naevis <span aria-hidden="true">/</span> <b>{crumbs}</b> <span aria-hidden="true">/</span> live
       </span>
