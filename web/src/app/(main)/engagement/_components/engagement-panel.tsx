@@ -27,13 +27,18 @@ type EngagementState = {
 export function EngagementPanel() {
   const [state, setState] = React.useState<EngagementState | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const [spend, setSpend] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     const base = (typeof process !== "undefined" && process.env.NEXT_PUBLIC_NAEVIS_BRIDGE) || "http://127.0.0.1:9876";
-    fetch(base + "/")
+    fetch(`${base}/`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`bridge ${r.status}`))))
       .then(setState)
       .catch((e) => setError(e.message));
+    fetch(`${base}/spend`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`spend ${r.status}`))))
+      .then((d) => setSpend(d.spend_usd ?? null))
+      .catch(() => setSpend(null));
   }, []);
 
   if (error) {
@@ -74,6 +79,7 @@ export function EngagementPanel() {
               {verified}/{state.findings.length}
             </b>{" "}
             verified
+            {spend !== null ? ` · $${spend} spent` : ""}
           </span>
         </div>
         <dl className="aec-meta">
