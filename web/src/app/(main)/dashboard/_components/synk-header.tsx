@@ -81,12 +81,12 @@ export function SynkHeader({ synkPercent, gateCount, crumbs }: SynkHeaderProps) 
         <span className="aec-synk__v">SYNK {synkPercent}%</span>
       </div>
       <div className="aec-tray">
-        <button className="aec-gatecount" type="button">
+        <a className="aec-gatecount" href="/engagement" title="Review the gates">
           ■ {gateCount} GATE
-        </button>
-        <button className="aec-key" type="button" aria-label="Command palette">
+        </a>
+        <a className="aec-key" href="/system/settings" title="Console settings">
           ⌘K
-        </button>
+        </a>
       </div>
     </header>
   );
