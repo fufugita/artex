@@ -198,6 +198,49 @@ RUN set -eux; \
     /opt/hexstrike-mcp/bin/pip install --no-cache-dir -r /tmp/hexstrike-reqs.txt; \
     rm /tmp/hexstrike-reqs.txt; \
     /opt/hexstrike-mcp/bin/python -c "import requests, mcp.server.fastmcp" >/dev/null
+# --- more stdio MCP servers (mcp-launch) ---
+# Installed at build time, so nothing is fetched when an agent session starts them
+# (System -> MCP). Each Python server has its own venv; REA is a pinned global npm
+# package.
+#   stealth-browser-mcp  vibheksoni/stealth-browser-mcp, PyPI browserstealthmcp (MIT)
+#   scrapling            D4Vinci/Scrapling, scrapling[ai] (BSD-3-Clause)
+#   skylos               duriantaco/skylos (Apache-2.0)
+#   rea                  morluto/rea, npm rea-agents (MIT)
+# Servers that reach targets get the recording proxy from the env on their MCP
+# entry. docker/mcp-launch.sh makes Chromium trust the proxy's MITM CA and, with
+# MCP_XVFB=1, gives browsers that start headed a virtual display. Chromium is
+# Playwright's (installed above), linked as /usr/local/bin/chromium.
+# procps, gdb, binutils, file, tshark and binwalk back REA's Linux providers; JADX,
+# Ghidra, Hopper and JEB are not installed.
+ARG STEALTH_BROWSER_MCP_VERSION=0.3.4
+ARG SCRAPLING_VERSION=0.5.1
+ARG SKYLOS_VERSION=5.6.0
+ARG REA_VERSION=6.9.0
+RUN set -eux; \
+    export DEBIAN_FRONTEND=noninteractive; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      procps gdb binutils file tshark binwalk libnss3-tools xvfb xauth; \
+    rm -rf /var/lib/apt/lists/*; \
+    chrome="$(find /root/.cache/ms-playwright -maxdepth 3 -type f -name chrome -path '*/chromium-*/*' | head -n 1)"; \
+    test -n "$chrome"; \
+    ln -sf "$chrome" /usr/local/bin/chromium; \
+    /usr/local/bin/chromium --no-sandbox --version
+RUN set -eux; \
+    python -m venv /opt/mcp/stealth-browser; \
+    /opt/mcp/stealth-browser/bin/pip install --no-cache-dir "browserstealthmcp==${STEALTH_BROWSER_MCP_VERSION}"; \
+    /opt/mcp/stealth-browser/bin/python -c "import stealth_browser_mcp, nodriver"; \
+    python -m venv /opt/mcp/scrapling; \
+    /opt/mcp/scrapling/bin/pip install --no-cache-dir "scrapling[ai]==${SCRAPLING_VERSION}"; \
+    /opt/mcp/scrapling/bin/scrapling-mcp --help >/dev/null; \
+    python -m venv /opt/mcp/skylos; \
+    /opt/mcp/skylos/bin/pip install --no-cache-dir "skylos==${SKYLOS_VERSION}"; \
+    /opt/mcp/skylos/bin/python -c "import skylos_mcp.server"
+RUN set -eux; \
+    npm install -g "rea-agents@${REA_VERSION}"; \
+    rea --version
+COPY docker/mcp-launch.sh /opt/mcp/bin/mcp-launch
+RUN chmod +x /opt/mcp/bin/mcp-launch
 # persistence points: data/ (traffic index, task files, transcripts) and keys/ (jwt.key, secret.key, via ARTEX_JWT_KEY_DIR)
 VOLUME ["/app/data", "/app/keys"]
 EXPOSE 8787 8788

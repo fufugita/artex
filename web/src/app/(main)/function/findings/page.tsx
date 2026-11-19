@@ -33,13 +33,22 @@ import {
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useEngagement } from "@/hooks/use-engagement";
 import { api } from "@/lib/api";
+import { engagementSlug, runLabel, UNASSIGNED_ENGAGEMENT } from "@/lib/engagements";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
 import { setVisibleInterval } from "@/lib/polling";
 import { statusMeta } from "@/lib/status";
@@ -50,6 +59,7 @@ import type {
   FindingGroup,
   FindingStats,
   FindingStatus,
+  FindingTaskOption,
   Severity,
   VerificationStatus,
 } from "@/lib/types";
@@ -132,6 +142,25 @@ const EMPTY_STATS: FindingStats = {
   vulnclasses: [],
   tasks: [],
 };
+
+// The run filter lists runs under their engagement (tasks named naevis:<slug>), engagements A-Z, other runs last.
+function runGroups(tasks: FindingTaskOption[]): [string, FindingTaskOption[]][] {
+  const groups = new Map<string, FindingTaskOption[]>();
+  for (const t of tasks) {
+    const slug = engagementSlug({ name: t.name ?? "" }) ?? UNASSIGNED_ENGAGEMENT;
+    groups.set(slug, [...(groups.get(slug) ?? []), t]);
+  }
+  return [...groups.entries()].sort(([a], [b]) => {
+    if (a === UNASSIGNED_ENGAGEMENT || b === UNASSIGNED_ENGAGEMENT) return a === UNASSIGNED_ENGAGEMENT ? 1 : -1;
+    return a.localeCompare(b);
+  });
+}
+
+function runOptionLabel(t: FindingTaskOption, slug: string): string {
+  const id = String(t.id);
+  if (slug === UNASSIGNED_ENGAGEMENT) return [t.name, t.description].find(Boolean) ?? `Task #${id} (deleted)`;
+  return `${runLabel({ name: t.name ?? "", description: t.description }, slug)} · run ${id}`;
+}
 
 export default function FindingsPage() {
   const [view, setView] = React.useState<FindingView>("flat");
@@ -1010,23 +1039,28 @@ export default function FindingsPage() {
             <SelectContent>
               <SelectItem value="all">All tasks</SelectItem>
               <SelectItem value={UNASSIGNED_TASK}>Unlinked / task deleted</SelectItem>
-              {(stats.tasks ?? []).map((t) => {
-                const id = String(t.id);
-                const label = t.name || t.description || `Task #${id} (deleted)`;
-                return (
-                  <SelectItem key={id} value={id}>
-                    <span className="flex w-full items-center gap-2">
-                      <span className="max-w-[14rem] truncate" title={label}>
-                        {label}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-muted-foreground tabular-nums">
-                        <BugIcon className="size-3.5" aria-hidden="true" />
-                        {t.count}
-                      </span>
-                    </span>
-                  </SelectItem>
-                );
-              })}
+              {runGroups(stats.tasks ?? []).map(([slug, runs]) => (
+                <SelectGroup key={slug}>
+                  <SelectLabel>{slug === UNASSIGNED_ENGAGEMENT ? "Other runs" : `naevis:${slug}`}</SelectLabel>
+                  {runs.map((t) => {
+                    const id = String(t.id);
+                    const label = runOptionLabel(t, slug);
+                    return (
+                      <SelectItem key={id} value={id}>
+                        <span className="flex w-full items-center gap-2">
+                          <span className="max-w-[14rem] truncate" title={label}>
+                            {label}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-muted-foreground tabular-nums">
+                            <BugIcon className="size-3.5" aria-hidden="true" />
+                            {t.count}
+                          </span>
+                        </span>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectGroup>
+              ))}
             </SelectContent>
           </Select>
 

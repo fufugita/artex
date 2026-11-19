@@ -47,7 +47,8 @@ const components: Components = {
 
 export function Markdown({ text }: { text: string }) {
   return (
-    <div className="min-w-0 space-y-1.5 text-sm [&>*:first-child]:mt-0">
+    // overflow-wrap:anywhere: worker write-ups carry long URLs and identifiers with no break point
+    <div className="min-w-0 space-y-1.5 text-sm [overflow-wrap:anywhere] [&>*:first-child]:mt-0">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {text}
       </ReactMarkdown>

@@ -1513,6 +1513,14 @@ export interface TargetPin {
   created_at: string;
 }
 
+// TargetExemption is a host the target gate never asks about (GET /api/target-gate/exemptions): either stored by
+// the operator or derived from the configuration (LLM gateways, search backend, platform proxies).
+export interface TargetExemption {
+  host: string;
+  port: number;
+  note?: string;
+}
+
 // InterceptApprovalRow enriches InterceptPending with conversation/task and rule context.
 export interface InterceptApprovalRow extends InterceptPending {
   conv_title: string; // "" if no linked conversation

@@ -749,7 +749,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               <p className="text-muted-foreground text-xs">{coverage.completeness.caveat}</p>
             )}
             {coverage.gaps && (
-              <div className="text-xs">
+              <div className="text-xs [overflow-wrap:anywhere]">
                 <span className="font-medium">Coverage gaps: {coverage.gaps.length}</span>
                 <ul className="mt-1 list-disc pl-4 text-muted-foreground">
                   {coverage.gaps.map((g, i) => (

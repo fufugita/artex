@@ -293,6 +293,16 @@ const mockTargetPins = new Map<string, TargetPin[]>([
         status: "superseded",
         created_at: mockPinAt(240),
       }),
+      // live runs hold dozens of pins (16 and 28 when the panel shipped): a batch of older human approvals
+      ...Array.from({ length: 14 }, (_, i) =>
+        mockPin(20 + i, 1, `asset-${i + 1}.acme.com`, i % 4 === 0 ? 0 : 443, {
+          decided_by: "admin",
+          decided_from: "192.0.2.10",
+          intercept_id: 200 + i,
+          pinned_ips: [`203.0.113.${100 + i}`],
+          created_at: mockPinAt(360 + i * 45),
+        }),
+      ),
       mockPin(37, 1, "shop.acme.com", 0, {
         decided_by: "admin",
         decided_from: "192.0.2.10",
@@ -1658,6 +1668,67 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
       (mockTaskScopes.get(seg[1]) ?? []).filter((row) => row.id !== id),
     );
     return { ok: true };
+  }
+
+  // ── Notifications: the naevis-bridge webhook that writes new findings into the naevis ledger ──
+  if (path === "/notify/channels" && m === "GET") {
+    return {
+      channels: [
+        {
+          id: 3,
+          name: "naevis-bridge",
+          kind: "webhook",
+          enabled: true,
+          mode: "realtime",
+          config: { url: "••••••" },
+          filter: {},
+          rate_per_min: 60,
+          created_at: mockPinAt(600),
+          updated_at: mockPinAt(600),
+          secret_keys: ["url", "headers"],
+        },
+      ],
+    };
+  }
+  if (path === "/notify/deliveries" && m === "GET") {
+    // the acme-web findings: most sent, one failed, one still going out
+    const ids = mockFindings.filter((f) => f.task_id === "t-acme-web").map((f) => f.id);
+    const all = ids.slice(0, 9).map((findingID, i) => {
+      let state = "sent";
+      if (i === 7) state = "failed";
+      else if (i === 8) state = "sending";
+      return {
+        id: 500 - i,
+        finding_id: findingID,
+        event_kind: "finding_created",
+        channel_id: 3,
+        channel_name: "naevis-bridge",
+        channel_kind: "webhook",
+        state,
+        attempts: state === "failed" ? 3 : 1,
+        last_error: state === "failed" ? "connect: connection refused" : "",
+        created_at: mockPinAt(30 + i * 7),
+        sent_at: state === "sent" ? mockPinAt(30 + i * 7) : undefined,
+        next_attempt_at: mockPinAt(0),
+        title: "",
+        severity: "high",
+      };
+    });
+    const want = q.get("state");
+    const list = want ? all.filter((d) => d.state === want) : all;
+    return { deliveries: list.slice(0, Number(q.get("page_size") ?? 50)), total: list.length, page: 1, page_size: 50 };
+  }
+
+  // ── Target-gate exemptions: hosts the gate never asks about ──
+  if (path === "/target-gate/exemptions" && m === "GET") {
+    return {
+      exemptions: [{ host: "intel.vendor-feeds.net", port: 443, note: "threat-intel lookups" }],
+      digest: "mock-digest",
+      derived: [
+        { host: "llm-gateway.internal", port: 443 },
+        { host: "search.internal", port: 8080 },
+      ],
+    };
   }
 
   // ── Target pins of a task (target-gate approvals and scope-derived pins) ──

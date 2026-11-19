@@ -16,71 +16,34 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useTargetPins } from "@/hooks/use-target-pins";
 import { api } from "@/lib/api";
 import { ago, type Engagement, runLabel } from "@/lib/engagements";
-import { setVisibleInterval } from "@/lib/polling";
-import type { TargetPin, TaskScopeRow } from "@/lib/types";
-
-// decided_by of a pin the gate wrote itself because a manual scope row covers the host (intercept/target_scope_pin.go)
-const SCOPE_DECIDED = "scope";
-const SCOPE_NOTE = /^naevis scope\s*/i;
+import {
+  exemptList,
+  HOST_KINDS,
+  hostLabel,
+  hostTitle,
+  KIND_LABEL,
+  PIN_STATUS,
+  pinUnix,
+  type RunPin,
+  revokeOutcome,
+  SCOPE_DECIDED,
+  scopeRowOf,
+  scopeRowValue,
+  stillCovered,
+  uniqueRows,
+} from "@/lib/target-pins";
+import type { TaskScopeRow } from "@/lib/types";
 
 type PinFilter = "active" | "scope" | "human" | "past" | "all";
 
-interface RunPin extends TargetPin {
-  runId: string;
-}
+const ROW_LIMIT = 12;
 
 export interface TargetSummary {
   active: number;
   byScope: number;
-}
-
-const STATUS: Record<TargetPin["status"], { chip: string; glyph: string; label: string }> = {
-  active: { chip: "done", glyph: "◆", label: "Pinned" },
-  superseded: { chip: "queued", glyph: "↻", label: "Replaced" },
-  revoked: { chip: "fail", glyph: "✗", label: "Revoked" },
-};
-
-// The scope row kinds that name hosts; only these, and only when added by hand, let the gate pin what they cover
-// (intercept/target_scope_pin.go ScopeHostMatches). company, icp and keyword rows authorize nothing.
-const HOST_KINDS = new Set(["root_domain", "subdomain", "ip", "cidr"]);
-
-const KIND_LABEL: Record<string, string> = {
-  company: "company",
-  root_domain: "domain",
-  subdomain: "host",
-  ip: "ip",
-  cidr: "range",
-  icp: "icp",
-  keyword: "keyword",
-};
-
-function scopeValue(row: TaskScopeRow): string {
-  return [row.domain, row.net, row.value, row.company_name].find(Boolean) ?? "";
-}
-
-function unix(ts?: string): number {
-  const ms = ts ? Date.parse(ts) : Number.NaN;
-  return Number.isFinite(ms) ? Math.floor(ms / 1000) : 0;
-}
-
-// "naevis scope root_domain acme.com (source: manual)" → "domain acme.com", named like the scope tags above
-function scopeRowOf(pin: TargetPin): string {
-  const row = pin.decided_from.replace(SCOPE_NOTE, "").replace(/\s*\(source:[^)]*\)\s*$/, "");
-  const [kind, ...rest] = row.split(" ");
-  return rest.length && KIND_LABEL[kind] ? [KIND_LABEL[kind], ...rest].join(" ") : row;
-}
-
-function hostLabel(pin: TargetPin): string {
-  return pin.port ? `${pin.host}:${pin.port}` : pin.host;
-}
-
-function hostTitle(pin: TargetPin): string {
-  const parts = [pin.port ? `${pin.host} port ${pin.port}` : `${pin.host}, every port`];
-  if (pin.name_only_effective) parts.push("pinned by name: its addresses are not compared");
-  else if (pin.pinned_ips?.length) parts.push(`pinned to ${pin.pinned_ips.join(", ")}`);
-  return parts.join(" · ");
 }
 
 function matches(pin: RunPin, filter: PinFilter): boolean {
@@ -107,38 +70,8 @@ export function TargetsPanel({
   const runs = engagement.tasks;
   const runKey = runs.map((t) => t.id).join(",");
   const runById = new Map(runs.map((t) => [String(t.id), t]));
-  const [pins, setPins] = React.useState<RunPin[]>([]);
-  const [rows, setRows] = React.useState<TaskScopeRow[]>([]);
-  const [loaded, setLoaded] = React.useState(false);
-
-  const load = React.useCallback(async () => {
-    const ids = runKey ? runKey.split(",") : [];
-    const results = await Promise.all(
-      ids.map(async (runId) => {
-        const [runPins, scope] = await Promise.all([
-          api.taskTargetPins(runId).catch(() => [] as TargetPin[]),
-          api
-            .taskScope(runId)
-            .then((r) => r.scope ?? [])
-            .catch(() => [] as TaskScopeRow[]),
-        ]);
-        return { pins: runPins.map((pin) => ({ ...pin, runId })), scope };
-      }),
-    );
-    const all = results.flatMap((r) => r.pins);
-    all.sort(
-      (a, b) =>
-        Number(b.status === "active") - Number(a.status === "active") || unix(b.created_at) - unix(a.created_at),
-    );
-    setPins(all);
-    setRows(results.flatMap((r) => r.scope));
-    setLoaded(true);
-  }, [runKey]);
-
-  React.useEffect(() => {
-    void load();
-    return setVisibleInterval(load, 30000);
-  }, [load]);
+  const { pins, rows: allRows, exempt, loaded, reload } = useTargetPins(runKey);
+  const rows = React.useMemo(() => uniqueRows(allRows), [allRows]);
 
   const active = pins.filter((p) => p.status === "active");
   const byScope = active.filter((p) => p.decided_by === SCOPE_DECIDED).length;
@@ -151,7 +84,7 @@ export function TargetsPanel({
     const seen = new Map<string, TaskScopeRow>();
     for (const row of rows) {
       if (row.source !== "manual" || !HOST_KINDS.has(row.kind)) continue;
-      const key = `${row.kind} ${scopeValue(row)}`;
+      const key = `${row.kind} ${scopeRowValue(row)}`;
       if (!seen.has(key)) seen.set(key, row);
     }
     return [...seen.values()];
@@ -161,6 +94,9 @@ export function TargetsPanel({
   const [filter, setFilter] = React.useState<PinFilter>("active");
   const count = (f: PinFilter) => pins.filter((p) => matches(p, f)).length;
   const shown = pins.filter((p) => matches(p, filter));
+  // a run can hold dozens of pins: show the newest few, the rest on request
+  const [expanded, setExpanded] = React.useState(false);
+  const visible = expanded ? shown : shown.slice(0, ROW_LIMIT);
 
   // ---- revoke
   const [revoking, setRevoking] = React.useState<RunPin | null>(null);
@@ -175,9 +111,9 @@ export function TargetsPanel({
     }
     setBusy(false);
     setRevoking(null);
-    await load();
+    await reload();
   };
-  const stillCovered = revoking?.decided_by === SCOPE_DECIDED;
+  const covered = revoking ? stillCovered(revoking, rows) : false;
 
   const filters: [PinFilter, string][] = [
     ["active", "Active"],
@@ -212,7 +148,7 @@ export function TargetsPanel({
               {authorizing.map((row) => (
                 <span key={row.id} className="nv-tag" title={row.reason || undefined}>
                   <i>{KIND_LABEL[row.kind] ?? row.kind}</i>
-                  {scopeValue(row)}
+                  {scopeRowValue(row)}
                 </span>
               ))}
             </span>
@@ -220,6 +156,12 @@ export function TargetsPanel({
         ) : (
           <span>
             <b>No manual scope rows</b>: every new host waits for your approval.
+          </span>
+        )}
+        {exempt.length > 0 && (
+          <span className="nv-gate__note" title={exemptList(exempt)}>
+            {exempt.length} {exempt.length === 1 ? "host is" : "hosts are"} exempt from the gate (stored or derived,
+            such as the LLM gateway) and never show up here.
           </span>
         )}
         {recorded > 0 && (
@@ -255,8 +197,8 @@ export function TargetsPanel({
             </tr>
           </thead>
           <tbody>
-            {shown.map((pin) => {
-              const st = STATUS[pin.status] ?? STATUS.active;
+            {visible.map((pin) => {
+              const st = PIN_STATUS[pin.status] ?? PIN_STATUS.active;
               const scoped = pin.decided_by === SCOPE_DECIDED;
               const run = runById.get(pin.runId);
               return (
@@ -294,7 +236,7 @@ export function TargetsPanel({
                     </span>
                   </td>
                   <td className="m r" title={pin.created_at}>
-                    {ago(unix(pin.created_at))}
+                    {ago(pinUnix(pin.created_at))}
                   </td>
                   <td className="r">
                     {pin.status === "active" && (
@@ -322,13 +264,20 @@ export function TargetsPanel({
           </tbody>
         </table>
       </div>
+      {shown.length > ROW_LIMIT && (
+        <div className="nv-more">
+          <button className="aec-chip" type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+            {expanded ? "Show fewer" : `Show all ${shown.length}`}
+          </button>
+        </div>
+      )}
 
       <AlertDialog open={revoking !== null} onOpenChange={(open) => !open && setRevoking(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Revoke the pin on {revoking ? hostLabel(revoking) : ""}?</AlertDialogTitle>
             <AlertDialogDescription>
-              {stillCovered ? (
+              {covered ? (
                 <>
                   The manual scope row {revoking ? scopeRowOf(revoking) : ""} still covers this host, so the gate pins
                   it again on the next call. To stop that, remove the row on the run&apos;s{" "}
@@ -338,14 +287,14 @@ export function TargetsPanel({
                   tab.
                 </>
               ) : (
-                "The next call to this host waits for your approval again."
+                (revoking && revokeOutcome(revoking, rows)) || ""
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>
             <AlertDialogAction disabled={busy} onClick={() => revoking && void revoke(revoking)}>
-              {stillCovered ? "Revoke anyway" : "Revoke"}
+              {covered ? "Revoke anyway" : "Revoke"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

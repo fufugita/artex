@@ -79,6 +79,7 @@ import type {
   SSProject,
   SSTask,
   Stats,
+  TargetExemption,
   TargetPin,
   Task,
   TaskArchive,
@@ -472,6 +473,11 @@ export const api = {
   // Hosts the target gate pinned for this task, in every state, newest first.
   taskTargetPins: (id: string) =>
     get<{ pins: TargetPin[] | null }>(`/tasks/${id}/target-pins`).then((r) => arr(r.pins)),
+  // Hosts the target gate never asks about: the stored list (with its digest for PUT) and the derived ones.
+  targetGateExemptions: () =>
+    get<{ exemptions: TargetExemption[] | null; digest: string; derived: TargetExemption[] | null }>(
+      "/target-gate/exemptions",
+    ).then((r) => ({ exemptions: arr(r.exemptions), digest: r.digest, derived: arr(r.derived) })),
   // Revoke one pin: the next call to that host asks again (or is re-pinned when a manual scope row covers it).
   revokeTaskTargetPin: (id: string, pinId: number) => post<TargetPin>(`/tasks/${id}/target-pins/${pinId}/revoke`),
   // Intents / facts / findings of an asset within this task (for the coverage graph node drawer).
@@ -926,10 +932,13 @@ export const api = {
   notifyDeleteChannel: (id: number) => del<{ ok: boolean }>(`/notify/channels/${id}`),
   // Send a test message synchronously; on failure the backend returns the channel's raw error for configuration troubleshooting.
   notifyTestChannel: (id: number) => post<{ ok: boolean; latency_ms: number }>(`/notify/channels/${id}/test`),
-  notifyDeliveries: (q: { channelId?: number; state?: string; page?: number; pageSize?: number } = {}) => {
+  notifyDeliveries: (
+    q: { channelId?: number; state?: string; eventKind?: string; page?: number; pageSize?: number } = {},
+  ) => {
     const p = new URLSearchParams();
     if (q.channelId) p.set("channel_id", String(q.channelId));
     if (q.state) p.set("state", q.state);
+    if (q.eventKind) p.set("event_kind", q.eventKind);
     p.set("page", String(q.page ?? 1));
     p.set("page_size", String(q.pageSize ?? 50));
     return get<{ deliveries: NotificationDelivery[]; total: number; page: number; page_size: number }>(

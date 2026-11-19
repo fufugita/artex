@@ -73,6 +73,11 @@ services:
       # hexstrike MCP client script (vendored from MIT-licensed 0x4m4/HexStrike-AI);
       # talks to the host's HexStrike REST server through the bridge gateway.
       - ./docker/hexstrike_mcp.py:/opt/hexstrike-mcp/hexstrike_mcp.py:ro
+      # writeup-search MCP: read-only corpus (PayloadsAllTheThings + curated
+      # writeups) served by ripgrep. Mounted ro so the same "prompt injection
+      # cannot mutate the corpus" guarantee holds inside the container.
+      # where the corpus lives on the host; set WRITEUP_SEARCH_SRC (e.g. in .env)
+      - ${WRITEUP_SEARCH_SRC:?set WRITEUP_SEARCH_SRC to the writeup-search corpus dir}:/opt/writeup-search:ro
     restart: unless-stopped
     logging:
       driver: json-file

@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useConsoleEra } from "@/hooks/use-console-era";
 import { useEngagement } from "@/hooks/use-engagement";
+import { type LedgerDelivery, useLedgerDeliveries } from "@/hooks/use-ledger-deliveries";
 import { api } from "@/lib/api";
 import { ago, type Engagement, runLabel, UNASSIGNED_ENGAGEMENT } from "@/lib/engagements";
 import {
@@ -84,6 +85,9 @@ function runTokens(e: Engagement): number {
 function LedgerCell({
   compared,
   row,
+  delivery,
+  channel,
+  canPush,
   busy,
   pushingThis,
   label,
@@ -91,12 +95,14 @@ function LedgerCell({
 }: {
   compared: boolean;
   row: LedgerFinding | undefined;
+  delivery: LedgerDelivery | undefined;
+  channel: string;
+  canPush: boolean;
   busy: boolean;
   pushingThis: boolean;
   label: string;
   onPush: () => void;
 }) {
-  if (!compared) return <span className="nv-led nv-led--none">—</span>;
   if (row) {
     return (
       <span className="nv-led nv-led--in" title={row.status}>
@@ -105,10 +111,36 @@ function LedgerCell({
       </span>
     );
   }
+  if (delivery?.state === "sent") {
+    return (
+      <span className="nv-led nv-led--in" title={`${channel} sent it to the ledger ${ago(tsUnix(delivery.at))} ago`}>
+        <span aria-hidden="true">✓</span>sent
+      </span>
+    );
+  }
+  if (delivery?.state === "pending" || delivery?.state === "sending") {
+    return (
+      <span className="nv-led nv-led--out" title={`${channel} is sending it to the ledger`}>
+        <span aria-hidden="true">…</span>sending
+      </span>
+    );
+  }
+  const failed = delivery?.state === "failed";
+  if (!canPush) {
+    if (failed) {
+      return (
+        <span className="nv-led nv-led--fail" title={`${channel} could not deliver it; retry in Notifications`}>
+          <span aria-hidden="true">✗</span>failed
+        </span>
+      );
+    }
+    return <span className="nv-led nv-led--none">{compared ? "not sent" : "—"}</span>;
+  }
   return (
     <span className="nv-led-cell">
-      <span className="nv-led nv-led--out">
-        <span aria-hidden="true">○</span>Not pushed
+      <span className={failed ? "nv-led nv-led--fail" : "nv-led nv-led--out"}>
+        <span aria-hidden="true">{failed ? "✗" : "○"}</span>
+        {failed ? "Send failed" : "Not pushed"}
       </span>
       <button className="nv-push" type="button" disabled={busy} aria-label={label} onClick={onPush}>
         {pushingThis ? "…" : "Push"}
@@ -216,9 +248,31 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
     () => (serves && ledger ? matchLedger(findings, ledger.findings) : null),
     [serves, ledger, findings],
   );
+  // ---- what the naevis-bridge notify channel delivered (ARTEX's own record of what reached the ledger)
+  const deliveries = useLedgerDeliveries();
+  const channelName = deliveries.channel ? deliveries.channel.name : "";
+  const deliveryOf = React.useCallback(
+    (f: Finding) => deliveries.byFinding.get(String(f.finding_id ?? f.id)),
+    [deliveries.byFinding],
+  );
+  const inLedger = React.useCallback(
+    (f: Finding) => Boolean(match?.byFinding.has(f.id)) || deliveryOf(f)?.state === "sent",
+    [match, deliveryOf],
+  );
+  // compared: something tells whether a finding is in the ledger (naevis serve on this vault, or the channel)
+  const compared = match !== null || (deliveries.channel !== null && engagement.slug !== UNASSIGNED_ENGAGEMENT);
+  const inLedgerCount = compared ? findings.filter(inLedger).length : 0;
+  const sentHere = findings.filter((f) => deliveryOf(f)?.state === "sent").length;
+  // Push is for what neither path delivered; a finding the channel is still sending is left alone
   const unpushed = React.useMemo(
-    () => (match ? findings.filter((f) => !match.byFinding.has(f.id)) : []),
-    [match, findings],
+    () =>
+      match
+        ? findings.filter((f) => {
+            const state = deliveryOf(f)?.state;
+            return !match.byFinding.has(f.id) && state !== "sent" && state !== "pending" && state !== "sending";
+          })
+        : [],
+    [match, findings, deliveryOf],
   );
 
   // ---- pushing
@@ -268,10 +322,9 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
   const sevCount = (s: Severity) => findings.filter((f) => f.severity === s).length;
   const rows = findings.filter((f) => {
     if (sev !== "all" && f.severity !== sev) return false;
-    if (!match || led === "all") return led !== "only";
-    const inLedger = match.byFinding.has(f.id);
-    if (led === "in") return inLedger;
-    return led === "out" && !inLedger;
+    if (!compared || led === "all") return led !== "only";
+    if (led === "in") return inLedger(f);
+    return led === "out" && !inLedger(f);
   });
   const ledgerOnly: LedgerFinding[] =
     match && (led === "all" || led === "only")
@@ -303,8 +356,8 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
   } else {
     ledgerLine = (
       <span>
-        <b>naevis serve</b> · {ledger.manifest.name} vault · <b>{match?.byFinding.size ?? 0}</b> of {findings.length} in
-        the ledger · checked {ago(checkedAt) === "now" ? "just now" : `${ago(checkedAt)} ago`}
+        <b>naevis serve</b> · {ledger.manifest.name} vault · <b>{inLedgerCount}</b> of {findings.length} in the ledger ·
+        checked {ago(checkedAt) === "now" ? "just now" : `${ago(checkedAt)} ago`}
       </span>
     );
   }
@@ -312,6 +365,7 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
   const tokens = runTokens(engagement);
   let ledgerKpi = "naevis serve offline";
   if (match) ledgerKpi = `${unpushed.length} to push · ${match.ledgerOnly.length} ledger only`;
+  else if (compared) ledgerKpi = `sent by ${channelName}${deliveries.failed ? ` · ${deliveries.failed} failed` : ""}`;
   else if (ledger) ledgerKpi = `serving ${ledger.manifest.name || "another vault"}`;
 
   return (
@@ -372,8 +426,8 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
             <span>NAEVIS</span>
           </p>
           <p className="nv-kpi__v">
-            {match ? match.byFinding.size : "—"}
-            {match && <small>/{findings.length}</small>}
+            {compared ? inLedgerCount : "—"}
+            {compared && <small>/{findings.length}</small>}
           </p>
           <p className="nv-kpi__s">{ledgerKpi}</p>
         </section>
@@ -428,6 +482,20 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
         <div className="nv-sync">
           <span className={cn("nv-sync__dot", !serves && "is-off")} aria-hidden="true" />
           {ledgerLine}
+          {deliveries.channel && engagement.slug !== UNASSIGNED_ENGAGEMENT && (
+            <span className="nv-sync__auto">
+              <b>{channelName}</b> sends each new finding to the ledger as it is found: <b>{sentHere}</b> of{" "}
+              {findings.length} sent
+              {deliveries.failed > 0 && (
+                <>
+                  {" "}
+                  · <b>{deliveries.failed}</b> {deliveries.failed === 1 ? "delivery" : "deliveries"} failed,{" "}
+                  <Link href="/system/notify">retry in Notifications</Link>
+                </>
+              )}
+              .
+            </span>
+          )}
           <span className="nv-sync__end">
             <button className="ae-btn ae-btn--line ae-btn--sm" type="button" onClick={() => void loadLedger()}>
               Pull ledger
@@ -456,15 +524,15 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
               {s === "medium" ? "Med" : s[0].toUpperCase() + s.slice(1)} <b>{sevCount(s)}</b>
             </button>
           ))}
-          {match && (
+          {compared && (
             <fieldset className="aec-seg nv-seg">
               <legend className="sr-only">Ledger</legend>
               {(
                 [
                   ["all", "All"],
                   ["in", "In ledger"],
-                  ["out", "Not pushed"],
-                  ["only", "Ledger only"],
+                  ["out", match ? "Not pushed" : "Not sent"],
+                  ...(match ? ([["only", "Ledger only"]] as const) : []),
                 ] as const
               ).map(([value, label]) => (
                 <button key={value} type="button" aria-pressed={led === value} onClick={() => setLed(value)}>
@@ -510,8 +578,11 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
                     </td>
                     <td>
                       <LedgerCell
-                        compared={match !== null}
+                        compared={compared}
                         row={row}
+                        delivery={deliveryOf(f)}
+                        channel={channelName}
+                        canPush={match !== null}
                         busy={pushing.size > 0}
                         pushingThis={pushing.has(f.id)}
                         label={`Push ${title} to the ${engagement.name} ledger`}
