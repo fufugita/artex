@@ -410,6 +410,25 @@ ON CONFLICT (agent_id, skill_name) DO NOTHING`, key, skillName); err != nil {
 	return nil
 }
 
+// SeedMissingSkillVisibility gives every agent every skill that has no
+// visibility rows at all (insert-if-absent). A skill synced after the operator
+// last set visibility would otherwise be invisible to everyone until they
+// notice; this default has the same policy as seedBuiltinSkillVisibility: a
+// later toggle-off or SetAgentSkillVisibility(nil) keeps its disabled rows, so
+// an explicit decision still sticks on the next start.
+func (d *DB) SeedMissingSkillVisibility(names []string) error {
+	for _, name := range names {
+		if _, err := d.Exec(`
+INSERT INTO agent_skill_visibility(agent_id, skill_name, enabled)
+SELECT id, $1, true FROM agents
+WHERE NOT EXISTS (SELECT 1 FROM agent_skill_visibility WHERE skill_name = $1)
+ON CONFLICT (agent_id, skill_name) DO NOTHING`, name); err != nil {
+			return fmt.Errorf("skill %s → all agents: %w", name, err)
+		}
+	}
+	return nil
+}
+
 // seedDefaultInterceptRules inserts built-in safety intercept rules once on
 // first startup. The seed is gated by a settings flag so user edits (disable,
 // delete, re-order) are never overwritten on subsequent restarts.

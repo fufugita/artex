@@ -182,6 +182,23 @@ type FindingFilter struct {
 // originating task was deleted (the findings FK is ON DELETE SET NULL).
 const FindingUnassignedTask = "__unassigned__"
 
+// parseTaskIDs reads a task_id filter value: one id, or several as "1,2,3".
+// Invalid parts are dropped; the unassigned sentinel is reported separately so
+// a mixed list keeps its meaning.
+func parseTaskIDs(v string) (ids []int64, wantUnassigned bool) {
+	for _, part := range strings.Split(v, ",") {
+		part = strings.TrimSpace(part)
+		if part == FindingUnassignedTask {
+			wantUnassigned = true
+			continue
+		}
+		if tid, err := strconv.ParseInt(part, 10, 64); err == nil && tid > 0 {
+			ids = append(ids, tid)
+		}
+	}
+	return ids, wantUnassigned
+}
+
 // where builds the WHERE clause (shared by the page and count queries) plus its
 // positional args. All values are parameterized; Query also escapes ILIKE
 // wildcards so user input is always matched literally.
@@ -200,12 +217,21 @@ func (f FindingFilter) where() (string, []any) {
 	add("verification_status", f.VerificationStatus)
 	add("vulnclass", f.VulnClass)
 	// task_id is a bigint column, compared as an integer (it cannot go through
-	// the text add above); empty/invalid values are ignored.
+	// the text add above); empty/invalid values are ignored. Several ids —
+	// "1,2,3" — select the findings of every named task (the engagement view
+	// aggregates runs this way); invalid parts are dropped, and the unassigned
+	// token in a list keeps its standalone meaning as an extra branch.
 	if f.TaskID == FindingUnassignedTask {
 		conds = append(conds, "(f.task_id IS NULL OR t.id IS NULL)")
-	} else if tid, err := strconv.ParseInt(f.TaskID, 10, 64); err == nil && tid > 0 {
-		args = append(args, tid)
-		conds = append(conds, fmt.Sprintf("f.task_id = $%d", len(args)))
+	} else {
+		ids, wantUnassigned := parseTaskIDs(f.TaskID)
+		if wantUnassigned {
+			conds = append(conds, "(f.task_id IS NULL OR t.id IS NULL)")
+		}
+		if len(ids) > 0 {
+			args = append(args, ids)
+			conds = append(conds, fmt.Sprintf("f.task_id = ANY($%d::bigint[])", len(args)))
+		}
 	}
 	// Asset filter: asset_ids is a jsonb array; @> ANY(...) can use
 	// idx_findings_asset_ids.

@@ -551,3 +551,14 @@ func (d *DB) seedTargetGateExemptions() error {
 	}
 	return d.SetSetting("target_gate_exempt_seed_v1", "done")
 }
+
+// ListTaskTargetPins returns every pin of the named tasks (several ids allowed,
+// newest first). Conversation-scoped pins are out of the request's reach: an id
+// list names tasks only.
+func (d *DB) ListTaskTargetPins(taskIDs []int64) ([]*TargetPin, error) {
+	if len(taskIDs) == 0 {
+		return []*TargetPin{}, nil
+	}
+	return queryTargetPins(d, `SELECT `+targetPinCols+` FROM target_pins
+WHERE conversation_id IS NULL AND task_id = ANY($1::bigint[]) ORDER BY id DESC`, taskIDs)
+}

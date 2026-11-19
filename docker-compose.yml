@@ -78,6 +78,9 @@ services:
       # cannot mutate the corpus" guarantee holds inside the container.
       # where the corpus lives on the host; set WRITEUP_SEARCH_SRC (e.g. in .env)
       - ${WRITEUP_SEARCH_SRC:?set WRITEUP_SEARCH_SRC to the writeup-search corpus dir}:/opt/writeup-search:ro
+      # ...and again at its host path: corpus/techniques/ holds absolute symlinks into
+      # corpus/payloads/ (made by the server's bootstrap on the host); they only resolve there.
+      - ${WRITEUP_SEARCH_SRC}:${WRITEUP_SEARCH_SRC}:ro
     restart: unless-stopped
     logging:
       driver: json-file

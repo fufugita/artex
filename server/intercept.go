@@ -247,7 +247,16 @@ func (s *Server) interceptListPending(w http.ResponseWriter, r *http.Request) {
 	if pg == nil {
 		return
 	}
-	pending, err := pg.ListPendingIntercepts()
+	// ?task_id=a,b,c: the pending rows of several tasks at once (an engagement
+	// view aggregates its runs); no param keeps the global list as it was.
+	ids := queryTaskKeys(r.URL.Query().Get("task_id"))
+	var pending []db.InterceptPending
+	var err error
+	if len(ids) > 0 {
+		pending, err = pg.ListPendingInterceptsForTasks(ids)
+	} else {
+		pending, err = pg.ListPendingIntercepts()
+	}
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return
@@ -620,7 +629,47 @@ func (s *Server) revokeTargetPin(w http.ResponseWriter, r *http.Request, scope d
 		writeErr(w, 404, "pin not found")
 		return
 	}
+	s.publishTargetPin(pin, "revoked")
 	writeJSON(w, 200, pin)
+}
+
+// publishTargetPin pushes a pin change onto the owning task's live activity
+// stream (kind "target_pin"). Live-only: the pins table is the record of truth
+// and a client that reloads the pins list is current without the event.
+func (s *Server) publishTargetPin(pin *db.TargetPin, event string) {
+	if pin == nil || pin.TaskID == nil || s.engine == nil {
+		return
+	}
+	taskID := strconv.FormatInt(*pin.TaskID, 10)
+	if _, ok := s.m.Task(taskID); !ok {
+		return
+	}
+	meta, err := json.Marshal(map[string]any{
+		"event":      event,
+		"pin_id":     pin.ID,
+		"host":       pin.Host,
+		"port":       pin.Port,
+		"status":     pin.Status,
+		"decided_by": pin.DecidedBy,
+		"task_id":    *pin.TaskID,
+		"pinned_ips": pin.PinnedIPs,
+	})
+	if err != nil {
+		return
+	}
+	s.engine.Broadcaster().Publish(taskID, db.Activity{
+		Worker:   "system",
+		Kind:     "target_pin",
+		Summary:  event + " " + pin.Host + targetPinPortSuffix(pin.Port),
+		Metadata: meta,
+	})
+}
+
+func targetPinPortSuffix(port int) string {
+	if port > 0 {
+		return fmt.Sprintf(":%d", port)
+	}
+	return ""
 }
 
 // --- target-gate exemptions (hosts that need no target approval, global) ---
@@ -903,4 +952,49 @@ func (s *Server) interceptExecution(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, map[string]any{"conversation_id": target.ConversationID, "task_id": target.TaskID, "session": target.Session, "seq": target.Seq, "items": activityDTOs(target.Items)})
+}
+
+// queryTaskIDs reads a comma-separated task_id list. Empty/invalid parts are
+// dropped; an empty result means the caller gave no usable ids.
+func queryTaskIDs(v string) []int64 {
+	out := []int64{}
+	for _, part := range strings.Split(v, ",") {
+		if n, err := strconv.ParseInt(strings.TrimSpace(part), 10, 64); err == nil && n > 0 {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// queryTaskKeys reads a comma-separated task key list (the intercept_pending
+// task ids are strings). Empty/invalid parts are dropped.
+func queryTaskKeys(v string) []string {
+	out := []string{}
+	for _, part := range strings.Split(v, ",") {
+		if p := strings.TrimSpace(part); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// listTaskTargetPinsQuery serves GET /api/target-pins?task_id=1,2,3: the pins of
+// several tasks at once, newest first, so an engagement view can aggregate its
+// runs with one call.
+func (s *Server) listTaskTargetPinsQuery(w http.ResponseWriter, r *http.Request) {
+	pg := s.pg(w)
+	if pg == nil {
+		return
+	}
+	ids := queryTaskIDs(r.URL.Query().Get("task_id"))
+	if len(ids) == 0 {
+		writeErr(w, 400, "task_id: give one or more comma-separated task ids")
+		return
+	}
+	pins, err := pg.ListTaskTargetPins(ids)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]any{"pins": pins})
 }

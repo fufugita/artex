@@ -205,6 +205,29 @@ func (d *DB) ListPendingIntercepts() ([]InterceptPending, error) {
 	return out, rows.Err()
 }
 
+// ListPendingInterceptsForTasks is ListPendingIntercepts narrowed to the named
+// tasks, newest first — an engagement view aggregates its runs' approvals.
+func (d *DB) ListPendingInterceptsForTasks(taskIDs []string) ([]InterceptPending, error) {
+	if len(taskIDs) == 0 {
+		return []InterceptPending{}, nil
+	}
+	rows, err := d.Query(`SELECT `+interceptPendingCols+` FROM intercept_pending
+WHERE status='pending' AND task_id = ANY($1::text[]) ORDER BY created_at DESC`, taskIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []InterceptPending
+	for rows.Next() {
+		var p InterceptPending
+		if err := scanInterceptPending(rows, &p); err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
 // GetInterceptPending returns one pending record (nil if absent).
 func (d *DB) GetInterceptPending(id int64) (*InterceptPending, error) {
 	var p InterceptPending

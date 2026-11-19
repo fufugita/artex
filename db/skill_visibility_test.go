@@ -141,3 +141,56 @@ func TestSkillVisibilityOffIsNotResurrectedBySeed(t *testing.T) {
 		t.Fatalf("a deleted-then-seeded %s should be visible again, got %v", skill, names)
 	}
 }
+
+// A skill synced after the last visibility edit arrives with no rows at all:
+// SeedMissingSkillVisibility makes it visible to every agent. A skill with any
+// row — in particular an explicit toggle-off — is left exactly as it is.
+func TestSeedMissingSkillVisibilityCoversNewSkills(t *testing.T) {
+	d, err := Open(testDSN(t))
+	if err != nil {
+		t.Fatalf("open test database: %v", err)
+	}
+	defer d.Close()
+
+	all, err := d.ListAgents()
+	if err != nil {
+		t.Fatalf("list agents: %v", err)
+	}
+	if len(all) == 0 {
+		t.Skip("no agents seeded")
+	}
+
+	const fresh = "zz-test-new-skill"
+	const off = "zz-test-off-skill"
+	worker, err := d.GetAgentByKey("worker")
+	if err != nil || worker == nil {
+		t.Skip("worker agent missing")
+	}
+	t.Cleanup(func() {
+		_ = d.DeleteSkillVisibility(fresh)
+		_ = d.DeleteSkillVisibility(off)
+	})
+
+	// The fresh skill: seeded visible for every agent, exactly once.
+	if err := d.SeedMissingSkillVisibility([]string{fresh}); err != nil {
+		t.Fatalf("seed fresh: %v", err)
+	}
+	for _, a := range all {
+		exists, enabled := skillRowState(t, d, a.ID, fresh)
+		if !exists || !enabled {
+			t.Errorf("fresh skill %s: agent %d exists=%v enabled=%v, want true true", fresh, a.ID, exists, enabled)
+		}
+	}
+
+	// An explicitly off skill keeps its disabled rows on a re-seed.
+	if err := d.ToggleSkillVisibility(worker.ID, off, false); err != nil {
+		t.Fatalf("toggle off: %v", err)
+	}
+	if err := d.SeedMissingSkillVisibility([]string{off}); err != nil {
+		t.Fatalf("seed off skill: %v", err)
+	}
+	exists, enabled := skillRowState(t, d, worker.ID, off)
+	if !exists || enabled {
+		t.Errorf("off skill %s: exists=%v enabled=%v, want the disabled row kept", off, exists, enabled)
+	}
+}

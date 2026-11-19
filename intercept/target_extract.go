@@ -50,6 +50,25 @@ func toolSet(names ...string) map[string]bool {
 	return m
 }
 
+// mcpTargetKeys are the input keys of an MCP tool whose value names the call's
+// network target. Their values count as declared targets even when bare — a
+// host name with no port, scheme or dot is a target there — because the tools
+// behind these keys resolve and connect to exactly what they are given
+// (hexstrike's {"target": "example.com"} scans that host, from the host). Every
+// other string of an MCP input is still read with the command-string rules,
+// where a bare host is not a target: a file name such as x.py is a valid host
+// name, and a key that does not name where a call goes must not turn one into
+// the other.
+var mcpTargetKeys = toolSet(
+	"target", "targets",
+	"host", "hosts", "hostname",
+	"domain", "domains",
+	"url", "urls",
+	"ip", "ips",
+	"address",
+	"cidr",
+)
+
 // ExtractTargets returns the network targets a tool call declares in its
 // input, normalised and without duplicates, in order of appearance.
 //
@@ -69,6 +88,7 @@ func ExtractTargets(toolName string, input []byte) []Target {
 // ExtractTargets returns them, and the URLs it writes, as written, for the URL
 // block rules. A URL is kept only when it names a target.
 func extractDeclared(toolName string, input []byte) targetList {
+	mcpCall := false
 	if toolName == executeExtraTool {
 		var in struct {
 			ToolName string          `json:"tool_name"`
@@ -76,6 +96,7 @@ func extractDeclared(toolName string, input []byte) targetList {
 		}
 		if json.Unmarshal(input, &in) == nil && in.ToolName != "" && in.ToolName != executeExtraTool {
 			toolName, input = in.ToolName, in.Params
+			mcpCall = true
 		}
 	}
 	if noTargetTools[toolName] {
@@ -95,6 +116,9 @@ func extractDeclared(toolName string, input []byte) targetList {
 		out.scan(declaredFields(input).Text)
 	default:
 		out.scanStrings(input)
+		if mcpCall {
+			out.scanTargetKeys(input)
+		}
 	}
 	return out
 }
@@ -150,6 +174,65 @@ func (l *targetList) scanStrings(input []byte) {
 
 // shellMeta are the characters that end a word for an unquoted shell.
 const shellMeta = `|;&(){},\`
+
+// scanTargetKeys adds the values an MCP input carries under a key of
+// mcpTargetKeys, as declared targets, bare host names included. It walks the
+// tokens instead of decoding into a map, so a duplicated key names the same
+// target either way and nested containers ({"targets": ["a.example.com"],
+// "nmap": {"target": "b.example.com"}}) are read at any depth. A value is
+// taken whatever its shape of container: a string, or the strings of an array
+// under a matched key. The keys themselves are never read as targets.
+func (l *targetList) scanTargetKeys(input []byte) {
+	dec := json.NewDecoder(bytes.NewReader(input))
+	type ctx struct {
+		obj     bool // object: strings alternate key, value
+		wantKey bool // the next string of this object is a key
+		match   bool // the current key of this object names a target
+		sink    bool // collect every string value of this container
+	}
+	cur := &ctx{}
+	var stack []*ctx
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			return
+		}
+		switch t := tok.(type) {
+		case json.Delim:
+			switch t {
+			case '{':
+				stack = append(stack, cur)
+				cur = &ctx{obj: true, wantKey: true, sink: cur.sink || cur.match}
+			case '[':
+				stack = append(stack, cur)
+				cur = &ctx{sink: cur.sink || cur.match}
+			default: // '}' or ']': the container is done
+				cur, stack = stack[len(stack)-1], stack[:len(stack)-1]
+				if cur.obj {
+					cur.wantKey, cur.match = true, false
+				}
+			}
+		case string:
+			if cur.obj && cur.wantKey {
+				cur.wantKey = false
+				cur.match = mcpTargetKeys[strings.ToLower(t)]
+				continue
+			}
+			if cur.sink || cur.match {
+				if x, ok := NormalizeTarget(t); ok {
+					l.add(x)
+				}
+			}
+			if cur.obj {
+				cur.wantKey, cur.match = true, false
+			}
+		default: // a number, bool or null value completed
+			if cur.obj {
+				cur.wantKey, cur.match = true, false
+			}
+		}
+	}
+}
 
 // urlHosts returns the readings of the authority of a URL found in a command.
 // Whether the URL is quoted decides how its authority is read when a shell

@@ -216,6 +216,35 @@ func seedPrompts(pg *db.DB) {
 	}
 }
 
+// seedSkillVisibility makes every skill on disk that has no visibility rows yet
+// visible to every agent, so a skill synced after the operator last set agent
+// access is not silently invisible. Insert-if-absent: a toggle-off or a bulk
+// clear keeps its disabled rows and is never resurrected (db.SeedMissingSkillVisibility).
+func seedSkillVisibility(dir string, pg *db.DB) {
+	if pg == nil {
+		return
+	}
+	reg, err := skill.LoadDir(dir)
+	if err != nil {
+		return
+	}
+	names := make([]string, 0, 32)
+	seen := map[string]bool{}
+	for _, sk := range reg.List() {
+		if sk.Dir == "" {
+			continue
+		}
+		name := filepath.Base(sk.Dir)
+		if !seen[name] {
+			seen[name] = true
+			names = append(names, name)
+		}
+	}
+	if err := pg.SeedMissingSkillVisibility(names); err != nil {
+		log.Printf("[skills] visibility seed: %v", err)
+	}
+}
+
 // wireTools seeds the built-in tool catalog (idempotent, first-insert only so page
 // edits survive restart) and wires the DB tools table into the agent runtime: at
 // tool-assembly time each built-in tool is filtered by its agent binding / enabled

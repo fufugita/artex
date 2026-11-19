@@ -709,50 +709,138 @@ func (m *Manager) SetWebSearch(on bool, backend string, braveKey, tavilyKey, kee
 // in sync with the traffic-capture toggle.
 const browserMCPName = "browser"
 
-// syncBrowserMCPProxy reconciles the seeded browser MCP's proxy args + CA env with
-// the current traffic-capture state: capture on → route Playwright through the
-// recording proxy (--proxy-server) and trust its MITM CA (NODE_EXTRA_CA_CERTS);
-// capture off → strip both. Idempotent, and a no-op if the user deleted/renamed the
-// MCP. Must be called WITHOUT m.mu held (ProxyAddr/ProxyCACert take the lock).
+// captureProxyEnv marks an MCP row as one whose runtime reaches targets through
+// the capture proxy: env ARTEX_CAPTURE_PROXY=1 means syncBrowserMCPProxy sets
+// the HTTP(S)_PROXY vars and the CA paths on it when capture is on and strips
+// them when it is off. The browser MCP is synced by name (its proxy is an
+// argument, not an env var); every other marked row is static, so without the
+// sync it would lose the network whenever capture was off.
+const captureProxyEnv = "ARTEX_CAPTURE_PROXY"
+
+// proxyEnvKeys are the env vars a marked row's proxy address is written to, in
+// both cases so C-based, Python-based and Node-based clients all honour it.
+// proxyCAKeys are the CA paths a marked row trusts the recording proxy's MITM
+// certificate through, per client family (OpenSSL, requests, curl, Node).
+var (
+	proxyEnvKeys = []string{"HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "NO_PROXY", "no_proxy"}
+	proxyCAKeys  = []string{"SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "NODE_EXTRA_CA_CERTS"}
+)
+
+// applyCaptureProxyEnv sets or strips the proxy env of a marked row, reporting
+// whether the map changed. proxy/cert are "" when capture is off. NO_PROXY
+// keeps loopback out of the proxy so the MCP can still reach the platform.
+func applyCaptureProxyEnv(env map[string]string, proxy, cert string) bool {
+	changed := false
+	set := func(k, v string) {
+		if env[k] != v {
+			env[k] = v
+			changed = true
+		}
+	}
+	del := func(k string) {
+		if _, ok := env[k]; ok {
+			delete(env, k)
+			changed = true
+		}
+	}
+	for _, k := range proxyEnvKeys[:4] {
+		if proxy != "" {
+			set(k, proxy)
+		} else {
+			del(k)
+		}
+	}
+	for _, k := range proxyEnvKeys[4:] {
+		if proxy != "" {
+			set(k, "127.0.0.1,localhost,::1")
+		} else {
+			del(k)
+		}
+	}
+	for _, k := range proxyCAKeys {
+		if proxy != "" && cert != "" {
+			set(k, cert)
+		} else {
+			del(k)
+		}
+	}
+	return changed
+}
+
+// syncBrowserMCPProxy reconciles the capture proxy onto the MCP rows: the
+// seeded browser MCP gets the recording proxy as a --proxy-server argument and
+// its MITM CA as NODE_EXTRA_CA_CERTS; every row marked ARTEX_CAPTURE_PROXY=1
+// gets the proxy address + CA through the env vars its client honours. Capture
+// off → both are stripped. Idempotent, and rows the user removed are simply
+// gone from the list. Must be called WITHOUT m.mu held (ProxyAddr/ProxyCACert
+// take the lock).
 func (m *Manager) syncBrowserMCPProxy() {
 	servers, err := m.pg.ListMCP()
 	if err != nil {
 		log.Printf("[mcp] browser proxy sync: failed to read MCP list: %v", err)
 		return
 	}
-	var srv *pgdb.MCPServer
-	for _, s := range servers {
-		if s.Name == browserMCPName {
-			srv = s
-			break
-		}
-	}
-	if srv == nil {
-		return // user removed/renamed it — leave it alone
-	}
 
 	proxy := m.ProxyAddr()  // "" when capture off
 	cert := m.ProxyCACert() // "" when capture off
 
-	args := stripProxyArgs(decodeStrSlice(srv.Args))
-	env := decodeStrMap(srv.Env)
-	delete(env, "NODE_EXTRA_CA_CERTS")
-	if proxy != "" {
-		args = append(args, "--proxy-server", proxy)
-		if cert != "" {
-			env["NODE_EXTRA_CA_CERTS"] = cert
+	for _, srv := range servers {
+		env := decodeStrMap(srv.Env)
+		isBrowser := srv.Name == browserMCPName
+		marked := env[captureProxyEnv] == "1"
+		if !isBrowser && !marked {
+			continue
+		}
+
+		args := decodeStrSlice(srv.Args)
+		argsChanged := false
+		envChanged := false
+		if isBrowser {
+			stripped := stripProxyArgs(args)
+			argsChanged = len(stripped) != len(args)
+			args = stripped
+			if proxy != "" {
+				args = append(args, "--proxy-server", proxy)
+				argsChanged = true
+			}
+			// The browser honours NODE_EXTRA_CA_CERTS only; the env keys of the
+			// marked rows are noise to it and stay out of its env.
+			if env["NODE_EXTRA_CA_CERTS"] != cert && !(cert == "" && env["NODE_EXTRA_CA_CERTS"] == "") {
+				if cert != "" {
+					env["NODE_EXTRA_CA_CERTS"] = cert
+				} else {
+					delete(env, "NODE_EXTRA_CA_CERTS")
+				}
+				envChanged = true
+			}
+		} else if marked {
+			next := make(map[string]string, len(env)+4)
+			for k, v := range env {
+				next[k] = v
+			}
+			envChanged = applyCaptureProxyEnv(next, proxy, cert)
+			env = next
+		}
+
+		if !argsChanged && !envChanged {
+			continue
+		}
+		srv.Args = encodeJSON(args)
+		srv.Env = encodeJSON(env)
+		if _, err := m.pg.SaveMCP(srv); err != nil {
+			log.Printf("[mcp] %s proxy sync failed: %v", srv.Name, err)
+			continue
+		}
+		if proxy != "" {
+			log.Printf("[mcp] %s now has the capture proxy %s attached (CA %s)", srv.Name, proxy, cert)
+		} else {
+			log.Printf("[mcp] %s capture proxy configuration removed", srv.Name)
 		}
 	}
-	srv.Args = encodeJSON(args)
-	srv.Env = encodeJSON(env)
-	if _, err := m.pg.SaveMCP(srv); err != nil {
-		log.Printf("[mcp] browser proxy sync failed: %v", err)
-		return
-	}
 	if proxy != "" {
-		log.Printf("[mcp] browser MCP now has the capture proxy %s attached (CA %s)", proxy, cert)
+		log.Printf("[mcp] capture proxy sync done (proxy %s, CA %s)", proxy, cert)
 	} else {
-		log.Printf("[mcp] browser MCP capture proxy configuration removed")
+		log.Printf("[mcp] capture proxy sync done (capture off)")
 	}
 }
 

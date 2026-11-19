@@ -241,6 +241,23 @@ RUN set -eux; \
     rea --version
 COPY docker/mcp-launch.sh /opt/mcp/bin/mcp-launch
 RUN chmod +x /opt/mcp/bin/mcp-launch
+# --- pinned MCP servers that npx fetched at every start, and writeup-search (mcp-pins) ---
+# jshook ran `npx -y @jshookmcp/jshook@latest` and darknet `npx -y darknet-mcp-server`: an npm
+# download on every container start and whatever version was newest. They are pinned and
+# installed here, and their MCP entries call the installed binaries.
+#   jshook  @jshookmcp/jshook (AGPL-3.0)    darknet  darknet-mcp-server (MIT)
+# writeup-search's server and corpus are mounted from the host (docker-compose.yml); it gets
+# its own venv. Its server uses the FastMCP v1 API, so mcp stays below 2.
+ARG JSHOOK_VERSION=0.4.7
+ARG DARKNET_MCP_VERSION=0.1.1
+ARG WRITEUP_SEARCH_MCP_SDK=1.28.1
+RUN set -eux; \
+    npm install -g "@jshookmcp/jshook@${JSHOOK_VERSION}" "darknet-mcp-server@${DARKNET_MCP_VERSION}"; \
+    command -v jshook; \
+    command -v darknet-mcp-server; \
+    python -m venv /opt/mcp/writeup-search; \
+    /opt/mcp/writeup-search/bin/pip install --no-cache-dir "mcp==${WRITEUP_SEARCH_MCP_SDK}"; \
+    /opt/mcp/writeup-search/bin/python -c "from mcp.server.fastmcp import FastMCP"
 # persistence points: data/ (traffic index, task files, transcripts) and keys/ (jwt.key, secret.key, via ARTEX_JWT_KEY_DIR)
 VOLUME ["/app/data", "/app/keys"]
 EXPOSE 8787 8788

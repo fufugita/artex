@@ -208,6 +208,9 @@ type Interceptor struct {
 	pending      *pendingManager
 	reviewer     Reviewer  // nil = freeform LLM fallback judge not wired
 	completer    Completer // nil = closed-question judge not wired
+	// pinObserver reports a freshly written pin to the live UI (nil = none).
+	// Guarded by mu, which Decide also takes — RWMutex is fine for both.
+	pinObserver func(pin *db.TargetPin)
 	// upstreamProxy reports whether target traffic leaves through an upstream
 	// egress proxy (nil = no). Injected by the server layer.
 	upstreamProxy func() bool
@@ -901,6 +904,16 @@ func (i *Interceptor) HandleAsk(ctx context.Context, convID int64, dec Decision,
 
 var ErrAlreadyDecided = errors.New("approval already decided or does not exist; please refresh the list")
 
+// SetTargetPinObserver installs the callback fired after a human approval
+// writes a pin (event "pinned"). The server wires it to the task's live
+// activity stream; passing nil disables it. The pin row itself is the durable
+// record — the observer is a liveness courtesy, never a gate.
+func (i *Interceptor) SetTargetPinObserver(f func(pin *db.TargetPin)) {
+	i.mu.Lock()
+	i.pinObserver = f
+	i.mu.Unlock()
+}
+
 // Decide resolves a pending request. Called by the HTTP decide endpoint.
 // approver (subject of the session token) and remoteAddr identify the human
 // behind the decision; they are recorded in the row's audit. On a target
@@ -920,8 +933,9 @@ func (i *Interceptor) Decide(pendingID int64, allowed bool, approver, remoteAddr
 		return err
 	}
 	var resolved bool
+	var pin *db.TargetPin
 	if targetKey != "" {
-		_, resolved, err = i.db.ResolveTargetRequest(pendingID, allowed, approver, remoteAddr)
+		pin, resolved, err = i.db.ResolveTargetRequest(pendingID, allowed, approver, remoteAddr)
 	} else {
 		resolved, err = i.db.ResolveInterceptBy(pendingID, status, action, reason, "human", approver, remoteAddr)
 	}
@@ -932,5 +946,13 @@ func (i *Interceptor) Decide(pendingID int64, allowed bool, approver, remoteAddr
 		return ErrAlreadyDecided
 	}
 	i.pending.resolve(pendingID, allowed)
+	if pin != nil {
+		i.mu.Lock()
+		f := i.pinObserver
+		i.mu.Unlock()
+		if f != nil {
+			f(pin)
+		}
+	}
 	return nil
 }
