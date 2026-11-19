@@ -553,3 +553,59 @@
 .nv-eng .nv-more { display: flex; justify-content: center; padding: 0 16px 14px; }
 /* a sidebar item with a count badge keeps its label clear of the badge (the gate count on Overview and Approval Records) */
 [data-sidebar=menu-item]:has(> [data-sidebar=menu-badge]) > [data-sidebar=menu-button] { padding-right: 2rem; }
+
+/* 22. Report print view (/report-print): "Export report → PDF". A light document on screen and on
+   paper in every era; the console theme stays on <html>, so the page and body are reset here.
+   Titles in Michroma, text in Sora, code in JetBrains Mono; each run of an engagement starts a page. */
+html:has(.nv-report), html:has(.nv-report) body { background: #fff !important; color: #1b1f24 !important; color-scheme: light !important; }
+html:has(.nv-report) body::before, html:has(.nv-report) body::after { display: none !important; }
+.nv-report { min-height: 100vh; background: #fff; color: #1b1f24; color-scheme: light; font: 400 13.5px/1.6 var(--font-sans, "Sora", system-ui, sans-serif); }
+.nv-report__bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 20px; background: #f3f5f8; border-bottom: 1px solid #d8dee6; }
+.nv-report__barTitle { flex: 1 1 220px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12px/1.4 var(--font-mono, ui-monospace, monospace); letter-spacing: .04em; color: #4b5563; }
+.nv-report__bar button { appearance: none; border: 1px solid #c3ccd8; background: #fff; color: #1b1f24; border-radius: 8px; padding: 6px 12px; font: 600 12px/1.2 var(--font-sans, "Sora", system-ui, sans-serif); cursor: pointer; }
+.nv-report__bar button:hover { background: #eef2f7; }
+.nv-report__bar button.nv-report__primary { background: #4761a6; border-color: #4761a6; color: #fff; }
+.nv-report__bar button.nv-report__primary:hover { background: #3c5390; }
+.nv-report__bar button:focus-visible { outline: 2px solid #4761a6; outline-offset: 2px; }
+.nv-report__state { max-width: 860px; margin: 0 auto; padding: 64px 32px; color: #4b5563; }
+.nv-report__doc { max-width: 860px; margin: 0 auto; padding: 40px 32px 72px; overflow-wrap: anywhere; }
+.nv-report__cover { margin-bottom: 28px; padding-bottom: 18px; border-bottom: 2px solid #1b1f24; }
+.nv-report__kicker { margin: 0 0 10px; font: 600 11px/1.2 var(--font-mono, ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase; color: #4761a6; }
+.nv-report__cover .nv-report__title { margin: 0; font: 400 26px/1.25 var(--font-michroma, "Michroma", system-ui, sans-serif); letter-spacing: .04em; color: #0b0f17; }
+.nv-report__meta { margin: 10px 0 0; font-size: 12px; color: #59636e; }
+.nv-report__doc :is(h1, h2, h3, h4, h5, h6) { color: #0b0f17; line-height: 1.3; break-after: avoid; }
+.nv-report__doc h1 { margin: 32px 0 10px; font: 400 20px/1.3 var(--font-michroma, "Michroma", system-ui, sans-serif); letter-spacing: .03em; }
+.nv-report__doc h2 { margin: 26px 0 8px; font-size: 17px; font-weight: 700; }
+.nv-report__doc h3 { margin: 20px 0 6px; font-size: 15px; font-weight: 700; }
+.nv-report__doc :is(h4, h5, h6) { margin: 16px 0 6px; font-size: 13.5px; font-weight: 700; }
+.nv-report__doc .nv-report__runhead { margin-top: 0; padding-bottom: 8px; border-bottom: 1px solid #d0d7de; }
+.nv-report__doc p { margin: 8px 0; }
+.nv-report__doc ul { margin: 8px 0; padding-left: 22px; list-style: disc; }
+.nv-report__doc ol { margin: 8px 0; padding-left: 22px; list-style: decimal; }
+.nv-report__doc li { margin: 3px 0; }
+.nv-report__doc a { color: #2d5bb9; text-decoration: underline; text-underline-offset: 2px; }
+.nv-report__doc strong { font-weight: 700; }
+.nv-report__doc hr { margin: 22px 0; border: 0; border-top: 1px solid #d0d7de; }
+.nv-report__doc blockquote { margin: 10px 0; padding: 2px 0 2px 12px; border-left: 3px solid #d0d7de; color: #57606a; }
+.nv-report__doc code { font: 400 .9em/1.5 var(--font-mono, ui-monospace, monospace); background: #f1f3f5; border-radius: 3px; padding: 0 3px; }
+.nv-report__doc pre { margin: 10px 0; padding: 10px 12px; background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11.5px; line-height: 1.5; }
+.nv-report__doc pre code { background: none; padding: 0; font-size: inherit; }
+.nv-report__doc table { width: 100%; margin: 10px 0; border-collapse: collapse; font-size: 12px; }
+.nv-report__doc :is(th, td) { border: 1px solid #d0d7de; padding: 4px 8px; text-align: left; vertical-align: top; }
+.nv-report__doc th { background: #f6f8fa; font-weight: 700; }
+.nv-report__doc img { max-width: 100%; }
+.nv-report__run + .nv-report__run { margin-top: 40px; break-before: page; }
+.nv-report__note { color: #8a3b47; font-style: italic; }
+/* globals.css prints only [data-print-root] on one fixed Letter page (body > * hidden, html/body
+   8.5in x 11in, overflow hidden). The report is many pages: it un-hides itself, lets html/body grow,
+   and takes a named page, so the paper size is the print dialog's and the margins are its own. */
+@page nv-report { size: auto; margin: 16mm 14mm; }
+@media print {
+  html:has(.nv-report), html:has(.nv-report) body { width: auto !important; height: auto !important; overflow: visible !important; }
+  html:has(.nv-report) body > :is(.nv-report, :has(.nv-report)) { display: block !important; }
+  .nv-report { page: nv-report; min-height: 0; }
+  .nv-report__bar, html:has(.nv-report) [data-sonner-toaster] { display: none !important; }
+  .nv-report__doc { max-width: none; padding: 0; }
+  .nv-report__run + .nv-report__run { margin-top: 0; }
+  .nv-report__doc :is(tr, img) { break-inside: avoid; }
+}

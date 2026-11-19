@@ -39,6 +39,7 @@ import { cn } from "@/lib/utils";
 
 import { EngagementPicker } from "../../_components/engagement-picker";
 import { GatesPanel } from "./gates-panel";
+import { ReportExportMenu } from "./report-export-menu";
 import { type TargetSummary, TargetsPanel } from "./targets-panel";
 
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
@@ -259,6 +260,11 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
     (f: Finding) => Boolean(match?.byFinding.has(f.id)) || deliveryOf(f)?.state === "sent",
     [match, deliveryOf],
   );
+  // the findings this view lists, as the handles the findings export takes
+  const findingIds = React.useMemo(
+    () => findings.map((f) => f.finding_id).filter((id): id is string => Boolean(id)),
+    [findings],
+  );
   // compared: something tells whether a finding is in the ledger (naevis serve on this vault, or the channel)
   const compared = match !== null || (deliveries.channel !== null && engagement.slug !== UNASSIGNED_ENGAGEMENT);
   const inLedgerCount = compared ? findings.filter(inLedger).length : 0;
@@ -387,6 +393,9 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
             <Link className="ae-btn ae-btn--line ae-btn--sm" href={`/function/tasks/detail?id=${primaryId}`}>
               Open run
             </Link>
+          )}
+          {engagement.slug !== UNASSIGNED_ENGAGEMENT && (
+            <ReportExportMenu engagement={engagement} findingIds={findingIds} />
           )}
         </div>
       </header>

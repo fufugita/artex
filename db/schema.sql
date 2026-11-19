@@ -891,12 +891,10 @@ DROP TRIGGER IF EXISTS trg_mcp_upd ON mcp_servers;
 CREATE TRIGGER trg_mcp_upd BEFORE UPDATE ON mcp_servers
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- Default data-source placeholder: the ScopeSentry asset sync MCP (address and auth left empty, disabled).
--- Lets the "Asset Sync" page detect whether a data source is configured; the user fills in url and X-API-Key on the page before enabling it.
--- Inserted only when missing; never overwrites a server the user has configured/enabled (schema.sql runs Exec at every startup).
-INSERT INTO mcp_servers (name, transport, url, env, enabled)
-VALUES ('ScopeSentry', 'http', NULL, '{"X-API-Key":""}', false)
-ON CONFLICT (name) DO NOTHING;
+-- naevis fork: no ScopeSentry placeholder row. Unconfigured, it only showed up on
+-- System -> MCP as "not connected yet". The "Asset Sync" page reports a missing
+-- data source as "Not created" and creates the row when the user saves its URL and
+-- key (server/sync_scopesentry.go: syncSSStatus, syncSSDatasource).
 
 CREATE TABLE IF NOT EXISTS mcp_tools_cache (
     id            BIGSERIAL PRIMARY KEY,
