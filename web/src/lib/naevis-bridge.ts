@@ -12,6 +12,9 @@ export interface LedgerFinding {
   status: string;
   source?: string;
   verified?: boolean;
+  // The ARTEX finding a row came from (its finding_id, digits). The naevis-bridge notify channel and
+  // task sync write it; rows pushed by hand before the channel (F001-F017) have none.
+  artex_id?: string;
 }
 
 export interface LedgerState {
@@ -84,11 +87,19 @@ export interface LedgerMatch {
   ledgerOnly: LedgerFinding[]; // ledger rows no ARTEX finding accounts for
 }
 
-// Pairs ARTEX findings with ledger rows: first on title + target, then on a title only one row carries.
+// Pairs ARTEX findings with ledger rows: first on the ARTEX id a row carries (artex_id = the finding's
+// finding_id). Rows without an id (pushed by hand before the channel) are paired on title + target, then
+// on a title only one of them carries. A row with an id belongs to that finding alone, even when the
+// finding is not in this list.
 export function matchLedger(findings: Finding[], ledger: LedgerFinding[]): LedgerMatch {
+  const byArtexId = new Map<string, LedgerFinding>();
   const byKey = new Map<string, LedgerFinding>();
   const byTitle = new Map<string, LedgerFinding[]>();
   for (const row of ledger) {
+    if (row.artex_id) {
+      byArtexId.set(String(row.artex_id), row);
+      continue;
+    }
     byKey.set(ledgerKey(row.title, row.target), row);
     const t = norm(row.title);
     byTitle.set(t, [...(byTitle.get(t) ?? []), row]);
@@ -96,6 +107,14 @@ export function matchLedger(findings: Finding[], ledger: LedgerFinding[]): Ledge
   const used = new Set<LedgerFinding>();
   const byFinding = new Map<string, LedgerFinding>();
   for (const f of findings) {
+    const row = f.finding_id ? byArtexId.get(String(f.finding_id)) : undefined;
+    if (row && !used.has(row)) {
+      byFinding.set(f.id, row);
+      used.add(row);
+    }
+  }
+  for (const f of findings) {
+    if (byFinding.has(f.id)) continue;
     const exact = byKey.get(ledgerKey(findingTitle(f), findingTarget(f)));
     if (exact && !used.has(exact)) {
       byFinding.set(f.id, exact);

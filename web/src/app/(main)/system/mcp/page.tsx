@@ -19,6 +19,17 @@ import { api } from "@/lib/api";
 import type { Agent, MCPServer, MCPTool } from "@/lib/types";
 
 type Transport = "stdio" | "http" | "sse";
+
+// When a server was last checked: a time today, a date and time before today. ARTEX checks a server
+// when it is added or refreshed and when an agent session starts it, not continuously.
+function checkedAt(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  if (d.toDateString() === new Date().toDateString())
+    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
 type FormState = {
   name: string;
   transport: Transport;
@@ -44,6 +55,8 @@ export default function MCPPage() {
   const [servers, setServers] = React.useState<MCPServer[]>([]);
   const [agents, setAgents] = React.useState<Agent[]>([]);
   const [visibility, setVisibility] = React.useState<Record<number, string[]>>({});
+  // server name -> the skills whose `mcps:` name it (their tools stay locked until one is loaded)
+  const [gatedBy, setGatedBy] = React.useState<Record<string, string[]>>({});
 
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<MCPServer | null>(null); // null = add mode
@@ -59,6 +72,14 @@ export default function MCPPage() {
       .agents()
       .then(setAgents)
       .catch(() => {});
+    api
+      .skills()
+      .then((skills) => {
+        const by: Record<string, string[]> = {};
+        for (const sk of skills) for (const m of sk.mcps ?? []) by[m] = [...(by[m] ?? []), sk.name];
+        setGatedBy(by);
+      })
+      .catch(() => setGatedBy({}));
     api
       .mcpServers()
       .then((ss) => {
@@ -218,6 +239,19 @@ export default function MCPPage() {
       load();
     } catch (e) {
       toast.error(`Operation failed: ${(e as Error).message}`);
+    }
+  }
+
+  async function setAllVisibility(s: MCPServer, visible: boolean) {
+    const current = visibility[s.id] ?? [];
+    const change = agents.filter((a) => current.includes(a.id) !== visible);
+    try {
+      for (const a of change) await api.toggleVisibility(a.id, "mcp", s.id, visible);
+      toast.success(visible ? `Every agent can use "${s.name}"` : `No agent can use "${s.name}" now`);
+      load();
+    } catch (e) {
+      toast.error(`Operation failed: ${(e as Error).message}`);
+      load();
     }
   }
 
@@ -404,8 +438,14 @@ export default function MCPPage() {
                     down: {s.last_connect_err ? s.last_connect_err.slice(0, 60) : "connect failed"}
                   </Badge>
                 ) : s.last_connect_ok === true ? (
-                  <Badge variant="secondary" className="font-normal">
-                    ok {s.last_connect_at ? new Date(s.last_connect_at).toLocaleTimeString() : ""}
+                  <Badge
+                    variant="secondary"
+                    className="font-normal"
+                    title={
+                      s.last_connect_at ? `Last checked ${new Date(s.last_connect_at).toLocaleString()}` : undefined
+                    }
+                  >
+                    ok {checkedAt(s.last_connect_at)}
                   </Badge>
                 ) : (
                   <Badge variant="outline" className="font-normal text-muted-foreground">
@@ -424,8 +464,36 @@ export default function MCPPage() {
               <p className="text-muted-foreground text-sm">
                 {s.tools && s.tools.length > 0 ? `${s.tools.length} tools` : "No tools discovered yet"}
               </p>
+              {(gatedBy[s.name]?.length ?? 0) > 0 && (
+                <p className="text-muted-foreground text-xs">
+                  Unlocked by the {gatedBy[s.name].join(", ")} skill: an agent that can see the skill gets these tools
+                  when it loads it.
+                </p>
+              )}
               <div className="grid gap-2" onClick={(e) => e.stopPropagation()}>
-                <span className="text-muted-foreground text-xs">Visibility (granted per agent)</span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="text-muted-foreground text-xs">Visibility (granted per agent)</span>
+                  {agents.length > 0 && (
+                    <AccessSummary
+                      can={agents.filter((a) => (visibility[s.id] ?? []).includes(a.id)).length}
+                      total={agents.length}
+                      enabled={s.enabled}
+                      gated={(gatedBy[s.name]?.length ?? 0) > 0}
+                    />
+                  )}
+                  {agents.length > 0 && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="ml-auto h-7 px-2 text-xs"
+                      onClick={() => setAllVisibility(s, !agents.every((a) => (visibility[s.id] ?? []).includes(a.id)))}
+                    >
+                      {agents.every((a) => (visibility[s.id] ?? []).includes(a.id))
+                        ? "Remove from all"
+                        : "Give all agents"}
+                    </Button>
+                  )}
+                </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-2">
                   {agents.map((a) => (
                     <label key={a.key} className="flex items-center gap-2 text-sm">
@@ -485,5 +553,43 @@ export default function MCPPage() {
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+// Who can use a server. An enabled server no agent can see is never started for any session,
+// unless a skill an agent can see names it, so it is flagged.
+function AccessSummary({
+  can,
+  total,
+  enabled,
+  gated,
+}: {
+  can: number;
+  total: number;
+  enabled: boolean;
+  gated: boolean;
+}) {
+  if (can === total) {
+    return (
+      <Badge variant="secondary" className="font-normal">
+        all {total} agents
+      </Badge>
+    );
+  }
+  if (can === 0) {
+    return enabled && !gated ? (
+      <Badge variant="outline" className="border-destructive/60 font-normal text-destructive">
+        no agent can use it
+      </Badge>
+    ) : (
+      <Badge variant="outline" className="font-normal text-muted-foreground">
+        no agents
+      </Badge>
+    );
+  }
+  return (
+    <Badge variant="outline" className="font-normal">
+      {can} of {total} agents
+    </Badge>
   );
 }

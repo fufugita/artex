@@ -1113,6 +1113,9 @@ function parseBody(body?: BodyInit | null): Record<string, unknown> {
   }
 }
 
+// agent x resource visibility toggled in the demo ("<kind>:<id>" -> agent ids)
+const mockVisibility = new Map<string, string[]>();
+
 export async function mockHandle<T>(method: string, rawPath: string, body?: BodyInit | null): Promise<T> {
   advanceMockRetests();
   await delay();
@@ -2608,8 +2611,17 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
       file: seg.slice(3).join("/"),
     };
 
-  // ── visibility ──
-  if (seg[0] === "visibility" && m === "GET") return { agents: [] };
+  // ── visibility ── (agent x resource toggles, kept in memory for the demo)
+  if (path === "/visibility/toggle" && m === "POST") {
+    const v = b as { agent_id?: string; kind?: string; resource_id?: number; visible?: boolean };
+    const key = `${v.kind}:${v.resource_id}`;
+    const cur = new Set(mockVisibility.get(key) ?? []);
+    if (v.visible) cur.add(String(v.agent_id));
+    else cur.delete(String(v.agent_id));
+    mockVisibility.set(key, [...cur]);
+    return { ok: true };
+  }
+  if (seg[0] === "visibility" && m === "GET") return { agents: mockVisibility.get(`${seg[1]}:${seg[2]}`) ?? [] };
 
   // ── intercept ──
   if (path === "/intercept/rules" && m === "GET") return { rules: D.interceptRules };
