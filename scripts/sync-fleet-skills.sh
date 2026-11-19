@@ -72,6 +72,13 @@ for s in "${SKILLS[@]}"; do
     tmp="$DST/$s/.SKILL.md.tmp"
     { printf -- '---\nname: %s\ndescription: %s\n---\n\n' "$s" "$s methodology skill (imported from the fleet methodology repo; see SKILL.md body)"
       cat "$DST/$s/SKILL.md"; } > "$tmp" && mv "$tmp" "$DST/$s/SKILL.md"
+  else
+    # Some imports carry a frontmatter name that differs from their directory
+    # (reused templates). The loader warns on the mismatch at every startup;
+    # rewrite the name to the synced directory name so the warning means what
+    # it says.
+    tmp="$DST/$s/.SKILL.md.tmp"
+    sed -E '0,/^name: .*/s//name: '"$s"'/' "$DST/$s/SKILL.md" > "$tmp" && mv "$tmp" "$DST/$s/SKILL.md"
   fi
   # scrub machine-local paths so no internal filesystem details ship in the repo
   # (grep -rl exits 1 on zero matches — normal, not an error; the pipe would
