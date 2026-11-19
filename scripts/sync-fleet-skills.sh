@@ -65,6 +65,14 @@ for s in "${SKILLS[@]}"; do
   # local repos (e.g. reverse-skill). The console reads skills/ from a bind
   # mount, so a symlink here would dangle inside the container: dereference.
   cp -rL "$SRC/$s" "$DST/$s"
+  # The console's loader requires YAML frontmatter with a non-empty
+  # description (TestShippedSkillsParseCleanly enforces it). A few methodology
+  # files are plain markdown; give them minimal frontmatter so they load.
+  if ! head -1 "$DST/$s/SKILL.md" | grep -q '^---'; then
+    tmp="$DST/$s/.SKILL.md.tmp"
+    { printf -- '---\nname: %s\ndescription: %s\n---\n\n' "$s" "$s methodology skill (imported from the fleet methodology repo; see SKILL.md body)"
+      cat "$DST/$s/SKILL.md"; } > "$tmp" && mv "$tmp" "$DST/$s/SKILL.md"
+  fi
   # scrub machine-local paths so no internal filesystem details ship in the repo
   # (grep -rl exits 1 on zero matches — normal, not an error; the pipe would
   # kill the script under set -o pipefail, so no pipe here)

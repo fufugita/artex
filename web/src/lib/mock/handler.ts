@@ -22,6 +22,7 @@ import type {
   FindingTrafficBinding,
   IntentAsset,
   ScopeRow,
+  TargetPin,
   Task,
   TaskArchive,
   TaskAssetMutation,
@@ -218,7 +219,104 @@ type MockTaskArchive = TaskArchive & { snapshot: MockTaskArchiveSnapshot };
 const mockTaskArchives: MockTaskArchive[] = [];
 let nextMockTaskArchiveID = 1;
 const mockTaskAssetIDs = new Map(D.tasks.map((task, index) => [task.id, index + 1]));
-const mockTaskScopes = new Map<string, TaskScopeRow[]>();
+const mockTaskScopes = new Map<string, TaskScopeRow[]>([
+  [
+    "t-acme-web",
+    [
+      { id: 9001, task_id: 1, kind: "root_domain", domain: "acme.com", source: "manual", reason: "engagement scope" },
+      {
+        id: 9002,
+        task_id: 1,
+        kind: "subdomain",
+        domain: "staging.acme.com",
+        source: "agent",
+        reason: "found in recon",
+      },
+      { id: 9003, task_id: 1, kind: "cidr", net: "203.0.113.0/24", source: "auto" },
+    ],
+  ],
+  ["t-acme-api", [{ id: 9011, task_id: 2, kind: "subdomain", domain: "napi.acme.com", source: "manual" }]],
+]);
+
+// Target pins: two the gate wrote itself because the manual acme.com row covers the host (scope pins are always
+// name only), one a human approved behind the egress proxy, and one each superseded and revoked.
+const mockPinAt = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).toISOString();
+function mockPin(id: number, taskID: number, host: string, port: number, extra: Partial<TargetPin>): TargetPin {
+  return {
+    id,
+    task_id: taskID,
+    conversation_id: null,
+    host,
+    port,
+    version: 1,
+    pinned_ips: [],
+    resolver: "system",
+    resolved_at: mockPinAt(0),
+    status: "active",
+    intercept_id: null,
+    decided_by: "scope",
+    decided_from: "",
+    name_only_effective: false,
+    created_at: mockPinAt(0),
+    ...extra,
+  };
+}
+const mockScopeRowNote = "naevis scope root_domain acme.com (source: manual)";
+const mockTargetPins = new Map<string, TargetPin[]>([
+  [
+    "t-acme-web",
+    [
+      mockPin(41, 1, "api.acme.com", 443, {
+        decided_from: mockScopeRowNote,
+        name_only_effective: true,
+        pinned_ips: ["203.0.113.24"],
+        created_at: mockPinAt(7),
+      }),
+      mockPin(40, 1, "admin.acme.com", 443, {
+        decided_from: mockScopeRowNote,
+        name_only_effective: true,
+        pinned_ips: ["203.0.113.31", "203.0.113.32"],
+        created_at: mockPinAt(26),
+      }),
+      mockPin(39, 1, "cdn.partner-assets.net", 443, {
+        decided_by: "admin",
+        decided_from: "192.0.2.10",
+        intercept_id: 311,
+        name_only_effective: true,
+        created_at: mockPinAt(95),
+      }),
+      mockPin(38, 1, "www.acme.com", 80, {
+        decided_by: "admin",
+        decided_from: "192.0.2.10",
+        intercept_id: 305,
+        pinned_ips: ["203.0.113.20"],
+        status: "superseded",
+        created_at: mockPinAt(240),
+      }),
+      mockPin(37, 1, "shop.acme.com", 0, {
+        decided_by: "admin",
+        decided_from: "192.0.2.10",
+        intercept_id: 298,
+        pinned_ips: ["203.0.113.40"],
+        status: "revoked",
+        revoked_at: mockPinAt(180),
+        revoked_reason: "operator",
+        created_at: mockPinAt(300),
+      }),
+    ],
+  ],
+  [
+    "t-acme-api",
+    [
+      mockPin(44, 2, "napi.acme.com", 8443, {
+        decided_from: "naevis scope subdomain napi.acme.com (source: manual)",
+        name_only_effective: true,
+        pinned_ips: ["203.0.113.60"],
+        created_at: mockPinAt(3),
+      }),
+    ],
+  ],
+]);
 type MockTaskAssetSource = Pick<Asset, "task_source" | "task_source_summary" | "task_source_node_id">;
 const mockTaskAssetSources = new Map<string, MockTaskAssetSource>();
 let nextMockTaskAssetID = D.tasks.length + 1;
@@ -1560,6 +1658,21 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
       (mockTaskScopes.get(seg[1]) ?? []).filter((row) => row.id !== id),
     );
     return { ok: true };
+  }
+
+  // ── Target pins of a task (target-gate approvals and scope-derived pins) ──
+  if (seg[0] === "tasks" && seg[2] === "target-pins" && seg.length === 3 && m === "GET") {
+    return { pins: structuredClone(mockTargetPins.get(seg[1]) ?? []) };
+  }
+  if (seg[0] === "tasks" && seg[2] === "target-pins" && seg.length === 5 && seg[4] === "revoke" && m === "POST") {
+    const pin = (mockTargetPins.get(seg[1]) ?? []).find((row) => row.id === Number(seg[3]));
+    if (!pin) throw new Error("pin not found");
+    if (pin.status === "active") {
+      pin.status = "revoked";
+      pin.revoked_at = new Date().toISOString();
+      pin.revoked_reason = "operator";
+    }
+    return structuredClone(pin);
   }
 
   // ── Global llm_usage aggregation (new dashboard view, demo) ──

@@ -79,6 +79,7 @@ import type {
   SSProject,
   SSTask,
   Stats,
+  TargetPin,
   Task,
   TaskArchive,
   TaskArchivePage,
@@ -468,6 +469,11 @@ export const api = {
     post<TaskScopeRow>(`/tasks/${id}/scope`, { kind, value, reason }),
   // Delete one test scope row of this task.
   deleteTaskScope: (id: string, scopeId: number) => del<{ ok: boolean }>(`/tasks/${id}/scope/${scopeId}`),
+  // Hosts the target gate pinned for this task, in every state, newest first.
+  taskTargetPins: (id: string) =>
+    get<{ pins: TargetPin[] | null }>(`/tasks/${id}/target-pins`).then((r) => arr(r.pins)),
+  // Revoke one pin: the next call to that host asks again (or is re-pinned when a manual scope row covers it).
+  revokeTaskTargetPin: (id: string, pinId: number) => post<TargetPin>(`/tasks/${id}/target-pins/${pinId}/revoke`),
   // Intents / facts / findings of an asset within this task (for the coverage graph node drawer).
   taskAssetRefs: (id: string, assetId: number) => get<CoverageAssetRefs>(`/tasks/${id}/asset-refs?asset_id=${assetId}`),
 

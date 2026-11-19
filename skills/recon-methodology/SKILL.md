@@ -1,3 +1,8 @@
+---
+name: recon-methodology
+description: recon-methodology methodology skill (imported from the fleet methodology repo; see SKILL.md body)
+---
+
 # Recon Methodology
 
 ## Phase 1: Passive (no direct contact)

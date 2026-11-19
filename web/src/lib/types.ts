@@ -1489,6 +1489,30 @@ export interface InterceptApprovalFilter {
   decided_by?: "human" | "rule" | "model" | "system";
 }
 
+// TargetPin is one row of target_pins (GET /api/tasks/{id}/target-pins): a host the target gate lets a run reach.
+// A human approval stores the approver in decided_by and their address in decided_from; a pin the gate wrote
+// because a manual scope row of the task covers the host has decided_by "scope" and names that row in
+// decided_from ("naevis scope <kind> <value> (source: manual)").
+export interface TargetPin {
+  id: number;
+  task_id: number | null;
+  conversation_id: number | null;
+  host: string;
+  port: number; // 0: the port was not declared, the pin covers every port of the host
+  version: number;
+  pinned_ips: string[] | null;
+  resolver: string;
+  resolved_at: string;
+  status: "active" | "superseded" | "revoked";
+  intercept_id: number | null;
+  decided_by: string;
+  decided_from: string;
+  name_only_effective: boolean; // approved behind the egress proxy: the name is pinned, addresses are not compared
+  revoked_at?: string;
+  revoked_reason?: string; // operator | task_deleted | conversation_deleted
+  created_at: string;
+}
+
 // InterceptApprovalRow enriches InterceptPending with conversation/task and rule context.
 export interface InterceptApprovalRow extends InterceptPending {
   conv_title: string; // "" if no linked conversation

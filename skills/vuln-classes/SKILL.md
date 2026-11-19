@@ -1,3 +1,8 @@
+---
+name: vuln-classes
+description: vuln-classes methodology skill (imported from the fleet methodology repo; see SKILL.md body)
+---
+
 # Vulnerability Classes — Testing Playbook
 
 ## IDOR (Insecure Direct Object Reference)

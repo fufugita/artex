@@ -1,3 +1,8 @@
+---
+name: hunting-methodology
+description: hunting-methodology methodology skill (imported from the fleet methodology repo; see SKILL.md body)
+---
+
 # Hunting Methodology
 
 ## The 5-Phase Non-Linear Workflow

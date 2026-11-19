@@ -87,6 +87,17 @@ export function groupEngagements(tasks: Task[]): Engagement[] {
   );
 }
 
+// A run's name inside its engagement: "naevis:acme recon" → "recon", "naevis:acme" → "main run".
+export function runLabel(task: Pick<Task, "name" | "description">, slug: string): string {
+  const name = [task.name, task.description].find(Boolean) ?? "";
+  if (slug === UNASSIGNED_ENGAGEMENT) return name || "untitled run";
+  const rest = name
+    .replace(/^naevis:\s*/i, "")
+    .slice(slug.length)
+    .replace(/^[\s:/|·]+/, "");
+  return rest || "main run";
+}
+
 // Short relative time for unix seconds ("now", "4m", "3h", "2d").
 export function ago(unix?: number): string {
   if (!unix) return "—";

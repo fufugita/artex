@@ -20,7 +20,7 @@ import {
 import { useConsoleEra } from "@/hooks/use-console-era";
 import { useEngagement } from "@/hooks/use-engagement";
 import { api } from "@/lib/api";
-import { ago, type Engagement, UNASSIGNED_ENGAGEMENT } from "@/lib/engagements";
+import { ago, type Engagement, runLabel, UNASSIGNED_ENGAGEMENT } from "@/lib/engagements";
 import {
   findingTarget,
   findingTitle,
@@ -33,11 +33,12 @@ import {
   readSpend,
 } from "@/lib/naevis-bridge";
 import { setVisibleInterval } from "@/lib/polling";
-import type { Finding, Severity, Task, VerificationStatus } from "@/lib/types";
+import type { Finding, Severity, VerificationStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { EngagementPicker } from "../../_components/engagement-picker";
 import { GatesPanel } from "./gates-panel";
+import { type TargetSummary, TargetsPanel } from "./targets-panel";
 
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 const SEV_RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
@@ -74,17 +75,6 @@ function fmtTokens(n: number): string {
   if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
   if (n >= 1e3) return `${Math.round(n / 1e3)}K`;
   return String(n);
-}
-
-// A run's name inside its engagement: "naevis:acme recon" → "recon", "naevis:acme" → "main run".
-function runLabel(task: Task, slug: string): string {
-  const name = [task.name, task.description].find(Boolean) ?? "";
-  if (slug === UNASSIGNED_ENGAGEMENT) return name || "untitled run";
-  const rest = name
-    .replace(/^naevis:\s*/i, "")
-    .slice(slug.length)
-    .replace(/^[\s:/|·]+/, "");
-  return rest || "main run";
 }
 
 function runTokens(e: Engagement): number {
@@ -253,8 +243,9 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
     await loadLedger();
   };
 
-  // ---- gates (GatesPanel polls; it reports the count for the KPI)
+  // ---- gates (GatesPanel polls; it reports the count for the KPI) and pins (TargetsPanel reports them)
   const [gateCount, setGateCount] = React.useState(0);
+  const [pinned, setPinned] = React.useState<TargetSummary | null>(null);
 
   // ---- assets of the newest live run
   const primaryId = engagement.primary ? String(engagement.primary.id) : "";
@@ -391,7 +382,10 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
             <span>Gates</span>
           </p>
           <p className="nv-kpi__v">{gateCount}</p>
-          <p className="nv-kpi__s">{gateCount ? "waiting on you" : "nothing waiting"}</p>
+          <p className="nv-kpi__s">
+            {gateCount ? "waiting on you" : "nothing waiting"}
+            {pinned?.byScope ? ` · ${pinned.byScope} pinned by scope` : ""}
+          </p>
         </section>
         <section className="aec-panel nv-kpi" aria-label="Runs">
           <p className="nv-kpi__k">
@@ -663,6 +657,8 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
           </ul>
         </section>
       </div>
+
+      {engagement.slug !== UNASSIGNED_ENGAGEMENT && <TargetsPanel engagement={engagement} onSummary={setPinned} />}
 
       <AlertDialog open={confirmAll} onOpenChange={setConfirmAll}>
         <AlertDialogContent>

@@ -80,6 +80,13 @@ const SCOPE_SOURCE_LABELS: Record<TaskScopeRow["source"], string> = {
   manual: "Manual",
 };
 
+// Manual rows that name hosts let the target gate pin the hosts they cover without asking (scope-derived pins,
+// intercept/target_scope_pin.go). Agent and auto rows, and company / ICP / keyword rows, authorize nothing.
+const GATE_KINDS = new Set<TaskScopeRow["kind"]>(["root_domain", "subdomain", "ip", "cidr"]);
+function authorizesGate(row: TaskScopeRow): boolean {
+  return row.source === "manual" && GATE_KINDS.has(row.kind);
+}
+
 function StatCard({
   label,
   value,
@@ -836,7 +843,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           <CardTitle className="flex items-center gap-2 text-base">
             <ShieldCheckIcon className="size-4 text-emerald-500" /> Test scope
             <span className="font-normal text-muted-foreground text-xs">
-              (coverage scope, not enforced, {scope.length} in total)
+              ({scope.length} in total, {scope.filter(authorizesGate).length} authorize the target gate)
             </span>
           </CardTitle>
         </CardHeader>
@@ -886,6 +893,11 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             </Button>
             {scopeErr && <span className="text-red-500 text-xs">{scopeErr}</span>}
           </div>
+          <p className="text-muted-foreground text-xs">
+            The scope is the asset coverage denominator. A root domain, subdomain, IP or CIDR row added here also
+            authorizes the target gate: calls to the hosts it covers are pinned without asking (block rules still win).
+            Rows the agent or recon found are recorded only.
+          </p>
           {/* Scope list */}
           {scope.length > 0 ? (
             <div className="flex flex-col gap-1.5">
@@ -895,7 +907,21 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                     {SCOPE_KIND_LABELS[row.kind]}
                   </span>
                   <span className="min-w-0 flex-1 truncate font-mono text-xs">{scopeValue(row)}</span>
-                  <span className="shrink-0 text-muted-foreground text-xs">{SCOPE_SOURCE_LABELS[row.source]}</span>
+                  {authorizesGate(row) ? (
+                    <span
+                      className="shrink-0 rounded bg-emerald-500/10 px-1.5 py-0.5 text-emerald-600 text-xs dark:text-emerald-400"
+                      title="The target gate pins the hosts this row covers without asking"
+                    >
+                      Manual · authorizes
+                    </span>
+                  ) : (
+                    <span
+                      className="shrink-0 text-muted-foreground text-xs"
+                      title={row.source === "manual" ? "Coverage only: this kind names no host" : "Recorded only"}
+                    >
+                      {SCOPE_SOURCE_LABELS[row.source]}
+                    </span>
+                  )}
                   {row.task_id.toString() === taskId ? (
                     <Button
                       size="sm"
@@ -913,7 +939,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             </div>
           ) : (
             <p className="text-muted-foreground text-sm">
-              No test scope yet; once added it serves as the asset coverage denominator.
+              No test scope yet. Once added it is the asset coverage denominator, and its manual host rows let the
+              target gate pin what they cover.
             </p>
           )}
         </CardContent>
