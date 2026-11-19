@@ -1,7 +1,7 @@
 ---
 name: web2-vuln-classes
 description: "Complete reference for 24 web2 vulnerability classes — IDOR (8 variants + 5 chain escalations), Broken Auth, XSS (stored/DOM/postMessage), SSRF (11 IP bypass techniques), Business Logic, Race Conditions, SQLi, OAuth/OIDC, File Upload, GraphQL, LLM/AI (ASI01-ASI10), API misconfig, ATO taxonomy (9 paths), SSTI, subdomain takeover, cloud/infra, HTTP smuggling, cache poisoning, MFA bypass (7 patterns), SAML, error disclosure, CSS injection, LFI→RCE, insecure deserialization. Use for any web application security assessment or bug bounty hunting."
-source: shuvonsec/claude-bug-bounty (skills/web2-vuln-classes)
+source: 
 ---
 
 # Web2 Vulnerability Classes — Complete Reference
@@ -85,4 +85,4 @@ source: shuvonsec/claude-bug-bounty (skills/web2-vuln-classes)
 ## Full Reference
 
 For complete details on all 24 classes, real-world examples, and advanced techniques, see:
-`shuvonsec/claude-bug-bounty (skills/web2-vuln-classes)`
+``

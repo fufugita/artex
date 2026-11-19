@@ -125,6 +125,7 @@ const (
 	coverStored   = "stored"    // a stored exemption that holds
 	coverPin      = "pin"       // a pin that holds every resolved address
 	coverNameOnly = "name_only" // a pin that is name-only for this call
+	coverScope    = "scope"     // a pin the gate wrote itself from a declared scope row
 )
 
 // checkedTarget is one target of the call and what the gate learned about it.
@@ -258,6 +259,14 @@ func (c *targetCheck) run(targets []Target) ([]TargetRequest, TargetResult) {
 				ct.cover = coverNameOnly
 			}
 			uses = append(uses, func() { c.pinUsed(ct, pin, nameOnly) })
+			continue
+		}
+		if pin, ok := c.scopePin(ct); ok {
+			// A declared scope row of the task already authorizes this name: the
+			// gate writes the pin itself, so no request is raised. See
+			// target_scope_pin.go for the two guards that keep this narrow.
+			ct.cover = coverScope
+			uses = append(uses, func() { c.pinUsed(ct, pin, true) })
 			continue
 		}
 		req := TargetRequest{Host: ct.Host, Port: ct.Port, Kind: ct.Kind, ResolvedIPs: ct.ips,

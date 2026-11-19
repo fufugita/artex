@@ -434,6 +434,9 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	m.interceptor.SetUpstreamProxyCheck(func() bool { return m.GlobalProxy() != "" })
 	// The platform's own endpoints need no target approval.
 	m.interceptor.SetDerivedExemptions(m.targetGateEndpoints)
+	// Hosts the engagement already authorized (manual scope rows, pushed by
+	// naevis) are pinned by the gate itself instead of asking again.
+	m.interceptor.SetScopeAuthorizer(scopeAuthorizer{pg: pg})
 	if proxyAddr != "" {
 		tr, err := traffic.Open(filepath.Join(dir, "traffic"), proxyAddr)
 		if err != nil {

@@ -29,8 +29,21 @@ TIER2=(
   red-team-ops redteam-mindset threat-model-discipline opsec-discipline
   vulnerability-analysis security-arsenal hunt-mcp-security
 )
+# Tier 3: methodology + specialist depth (second sync wave, 2026-11-19).
+# Methodology first: these are the ones the fleet actually opens mid-engagement.
+# Specialist picks follow the same rule: web-reachable product families seen in
+# real engagements, no machine-bound tooling references (the guard below checks).
+TIER3=(
+  engagement-flow hunting-methodology recon-methodology pentest-playbook
+  web-pentest parallel-recon-triad mid-engagement-ir-detection protocol-reverse
+  vuln-classes chain
+  bugcrowd-reporting cors-credential-wordpress credential-attack cms-detection
+  github-secret-hunting gitlab-public-recon enterprise-vpn-attack exchange-owa-attack
+  flask-werkzeug-attack cloudflare-security-audit zimbra-attack vmware-vcenter-attack
+  saml-sso-attack identity-federation email-security thick-client
+)
 
-SKILLS=("${TIER1[@]}" "${TIER2[@]}")
+SKILLS=("${TIER1[@]}" "${TIER2[@]}" "${TIER3[@]}")
 
 # reject machine-bound skills (defense against future manifest edits)
 for s in "${SKILLS[@]}"; do
@@ -48,11 +61,19 @@ for s in "${SKILLS[@]}"; do
     if ! grep -qx "$s" "$MANIFEST" 2>/dev/null; then skipped=$((skipped+1)); continue; fi
   fi
   rm -rf "$DST/$s"
-  cp -r "$SRC/$s" "$DST/$s"
+  # Some skills in the methodology repo are themselves symlinks into other
+  # local repos (e.g. reverse-skill). The console reads skills/ from a bind
+  # mount, so a symlink here would dangle inside the container: dereference.
+  cp -rL "$SRC/$s" "$DST/$s"
   # scrub machine-local paths so no internal filesystem details ship in the repo
-  grep -rl '/home/hanu' "$DST/$s" 2>/dev/null | while read -r f; do
-    sed -i 's|/home/hanu/[^ )`]*||g' "$f"
-  done
+  # (grep -rl exits 1 on zero matches — normal, not an error; the pipe would
+  # kill the script under set -o pipefail, so no pipe here)
+  local_files=$(grep -rl '/home/hanu' "$DST/$s" 2>/dev/null || true)
+  if [ -n "$local_files" ]; then
+    printf '%s\n' "$local_files" | while read -r f; do
+      sed -i 's|/home/hanu/[^ )`]*||g' "$f"
+    done
+  fi
   synced=$((synced+1))
 done
 

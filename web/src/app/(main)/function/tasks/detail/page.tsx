@@ -216,6 +216,21 @@ function TaskLLMControl({ task, profiles, onUpdated }: { task: Task; profiles: L
   );
 }
 
+// ?tab=<name> opens a tab directly (the sidebar's Engagement › Assets and Report links).
+const TASK_TABS = new Set([
+  "sessions",
+  "overview",
+  "graph",
+  "broadcast",
+  "findings",
+  "retests",
+  "assets",
+  "credentials",
+  "coverage",
+  "intercept",
+  "report",
+]);
+
 function TaskDetailInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -223,7 +238,11 @@ function TaskDetailInner() {
   const [task, setTask] = React.useState<Task | null>(null);
   const [paused, setPaused] = React.useState(false);
   const [loaded, setLoaded] = React.useState(false);
-  const [tab, setTab] = React.useState("sessions");
+  const wantedTab = searchParams.get("tab") ?? "";
+  const [tab, setTab] = React.useState(() => (TASK_TABS.has(wantedTab) ? wantedTab : "sessions"));
+  React.useEffect(() => {
+    if (TASK_TABS.has(wantedTab)) setTab(wantedTab);
+  }, [wantedTab]);
   const [interceptPendingCount, setInterceptPendingCount] = React.useState(0);
   const [profiles, setProfiles] = React.useState<LLMProfile[]>([]);
   const [archiving, setArchiving] = React.useState(false);

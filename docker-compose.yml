@@ -50,6 +50,13 @@ services:
       ARTEX_TASK_BUDGET_TURNS: ${ARTEX_TASK_BUDGET_TURNS:-}
       ARTEX_INTENT_BUDGET_TOKENS: ${ARTEX_INTENT_BUDGET_TOKENS:-}
       ARTEX_INTENT_BUDGET_TURNS: ${ARTEX_INTENT_BUDGET_TURNS:-}
+      # Loopback delivery for notification channels. Off by default (an SSRF
+      # read primitive for a hijacked admin session, see notify/http.go). The
+      # engagement bridge is a localhost HTTP service on the other side of this
+      # container's bridge gateway, so this deployment is exactly the case the
+      # escape hatch exists for: the channel URL is pinned to the gateway
+      # address, not to a name the engine can be talked into resolving.
+      ARTEX_NOTIFY_ALLOW_LOCAL: ${ARTEX_NOTIFY_ALLOW_LOCAL:-}
     ports:
       - "${ARTEX_BIND_ADDR:-127.0.0.1}:8787:8787"
       - "127.0.0.1:8788:8788"

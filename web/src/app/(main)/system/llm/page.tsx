@@ -237,7 +237,7 @@ function PoolSheet({
                     <div
                       key={m.profile_id}
                       className={cn(
-                        "grid gap-1 rounded-lg border p-2.5 text-sm",
+                        "grid grid-cols-[minmax(0,1fr)] gap-1 rounded-lg border p-2.5 text-sm",
                         excluded && "opacity-55",
                         m.state === "tripped" && "border-destructive/40",
                       )}
@@ -984,8 +984,8 @@ export default function LLMPage() {
           <TabsTrigger value="retry">Retry & backoff</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="profiles" className="mt-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <TabsContent value="profiles" className="@container mt-4">
+          <div className="grid @2xl:grid-cols-2 @5xl:grid-cols-3 grid-cols-1 gap-4">
             {profiles.map((p) => {
               const h = healthOf(p, health.get(p.id));
               return (
@@ -1006,7 +1006,7 @@ export default function LLMPage() {
                     p.is_default && "border-amber-400/50 bg-amber-400/5",
                   )}
                 >
-                  <CardContent className="grid gap-2 px-4">
+                  <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-2 px-4">
                     <div className="flex items-start gap-2">
                       <StarIcon
                         className={cn(

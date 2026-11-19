@@ -10,12 +10,30 @@ import { PREFERENCE_DEFAULTS } from "@/lib/preferences/preferences-config";
 import { ThemeBootScript } from "@/scripts/theme-boot";
 import { PreferencesStoreProvider } from "@/stores/preferences/preferences-provider";
 
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: APP_CONFIG.meta.title,
   description: APP_CONFIG.meta.description,
 };
+
+// The design layer is served from /public under fixed names, so browsers can keep an old copy after a rebuild. A hash of
+// each file's content in its URL (computed at build time) makes every changed stylesheet a new URL.
+function aecCss(file: string): string {
+  try {
+    const hash = createHash("sha1")
+      .update(readFileSync(path.join(process.cwd(), "public/aec/css", file)))
+      .digest("hex")
+      .slice(0, 10);
+    return `/aec/css/${file}?v=${hash}`;
+  } catch {
+    return `/aec/css/${file}`;
+  }
+}
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const { theme_mode, theme_preset, content_layout, navbar_style, sidebar_variant, sidebar_collapsible, font } =
@@ -38,12 +56,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         {/* Applies theme and layout preferences on load to avoid flicker and unnecessary server rerenders. */}
         <ThemeBootScript />
         {/* æ-CONSOLE design layer (era tokens + core + console screens), served from /public/aec */}
-        <link rel="stylesheet" href="/aec/css/tokens.css" />
-        <link rel="stylesheet" href="/aec/css/aespa-core.css" />
-        <link rel="stylesheet" href="/aec/css/console.css" />
-        <link rel="stylesheet" href="/aec/css/shell.css" />
+        <link rel="stylesheet" href={aecCss("tokens.css")} />
+        <link rel="stylesheet" href={aecCss("aespa-core.css")} />
+        <link rel="stylesheet" href={aecCss("console.css")} />
+        <link rel="stylesheet" href={aecCss("shell.css")} />
         {/* Savage after dark: the app's own theme and parts mapped onto the era roles; loaded last */}
-        <link rel="stylesheet" href="/aec/css/savage-after-dark.css" />
+        <link rel="stylesheet" href={aecCss("savage-after-dark.css")} />
       </head>
       <body className={`${fontVars} min-h-screen antialiased`}>
         <TooltipProvider>

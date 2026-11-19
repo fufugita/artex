@@ -101,7 +101,7 @@ func (i *Interceptor) dialTarget(ctx context.Context, scope TargetScope, toolNam
 		return nil, blocked(res)
 	}
 	switch ct := c.checked[0]; ct.cover {
-	case coverDerived, coverNameOnly:
+	case coverDerived, coverNameOnly, coverScope:
 		return i.baseDialer()(ctx, network, addr)
 	default:
 		return i.dialAddrs(ctx, network, ct.ips, t.Port)

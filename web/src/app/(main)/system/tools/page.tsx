@@ -300,7 +300,7 @@ function ToolGridCard({ tool, onClick }: { tool: Tool; onClick: () => void }) {
       className="flex flex-col gap-2 rounded-lg border p-4 text-left transition-colors hover:border-primary/50 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium font-mono text-sm">{tool.key}</span>
+        <span className="min-w-0 break-all font-medium font-mono text-sm">{tool.key}</span>
         {tool.system ? (
           <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
             System

@@ -1870,7 +1870,7 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
             <Spinner />
           </div>
         ) : archives.length === 0 ? (
-          <Empty className="mx-4 border border-dashed lg:mx-6">
+          <Empty className="mx-4 w-auto border border-dashed lg:mx-6">
             <EmptyHeader>
               <EmptyTitle>No task archives</EmptyTitle>
               <EmptyDescription>Paused or terminal tasks can be archived from the current task list.</EmptyDescription>

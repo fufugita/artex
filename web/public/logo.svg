@@ -1,25 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<defs>
-  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#E8EAF6"/>
-    <stop offset="0.45" stop-color="#9BA3C9"/>
-    <stop offset="0.55" stop-color="#5A6194"/>
-    <stop offset="1" stop-color="#EEF0FF"/>
-  </linearGradient>
-  <linearGradient id="amber" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#FF3D5A"/>
-    <stop offset="1" stop-color="#E62E4D"/>
-  </linearGradient>
-</defs>
-<rect width="512" height="512" rx="96" fill="#0A0A12"/>
-<!-- four synchronized waves (SYNK line motif) -->
-<g fill="none" stroke-linecap="round">
-  <path d="M96 232 q40 -34 80 0 t80 0 t80 0 t80 0" stroke="url(#chrome)" stroke-width="14" opacity="0.95"/>
-  <path d="M96 268 q40 -34 80 0 t80 0 t80 0 t80 0" stroke="#5A6194" stroke-width="12" opacity="0.75"/>
-  <path d="M96 304 q40 -34 80 0 t80 0 t80 0 t80 0" stroke="#B48CFF" stroke-width="10" opacity="0.6"/>
-  <path d="M96 340 q40 -34 80 0 t80 0 t80 0 t80 0" stroke="url(#amber)" stroke-width="10" opacity="0.75"/>
-</g>
-<!-- synk point -->
-<circle cx="256" cy="160" r="26" fill="none" stroke="url(#chrome)" stroke-width="10"/>
-<circle cx="256" cy="160" r="8" fill="#E62E4D"/>
+  <title>naevis</title>
+  <defs>
+    <!-- photon ring: deep signal blue at the lower left, lit to sky cyan and chrome at the upper right -->
+    <linearGradient id="ring" x1="120" y1="400" x2="392" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2b3a73"/>
+      <stop offset="0.42" stop-color="#4761a6"/>
+      <stop offset="0.74" stop-color="#5f86d6"/>
+      <stop offset="0.9" stop-color="#67cff6"/>
+      <stop offset="1" stop-color="#ebeeeb"/>
+    </linearGradient>
+    <!-- accretion disk: fades out at both tips, brightest where it crosses in front of the hole -->
+    <linearGradient id="disk" x1="30" y1="0" x2="482" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4761a6" stop-opacity="0"/>
+      <stop offset="0.22" stop-color="#4761a6" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#67cff6"/>
+      <stop offset="0.66" stop-color="#ebeeeb"/>
+      <stop offset="0.86" stop-color="#5f86d6" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#4761a6" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="sparkglow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <!-- the back half of the disk passes behind the hole: hide it inside the ring -->
+    <mask id="behind" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M106 256 A150 150 0 0 1 406 256 Z" fill="#000"/>
+    </mask>
+  </defs>
+  <!-- halo -->
+  <circle cx="256" cy="256" r="136" fill="none" stroke="#4761a6" stroke-width="44" opacity="0.45" filter="url(#glow)"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#4761a6" stroke-width="3" opacity="0.35"/>
+  <!-- photon ring around a hole left open: the page's own dark shows through -->
+  <circle cx="256" cy="256" r="136" fill="none" stroke="url(#ring)" stroke-width="24"/>
+  <!-- accretion disk, tilted -->
+  <g transform="rotate(-20 256 256)">
+    <ellipse cx="256" cy="256" rx="226" ry="56" fill="none" stroke="url(#disk)" stroke-width="22" mask="url(#behind)"/>
+  </g>
+  <!-- a star at the edge of the horizon -->
+  <g transform="translate(343 152)">
+    <circle r="16" fill="#67cff6" opacity="0.7" filter="url(#sparkglow)"/>
+    <path d="M0 -22 C2.5 -5 5 -2.5 22 0 C5 2.5 2.5 5 0 22 C-2.5 5 -5 2.5 -22 0 C-5 -2.5 -2.5 -5 0 -22 Z" fill="#ebeeeb"/>
+  </g>
 </svg>

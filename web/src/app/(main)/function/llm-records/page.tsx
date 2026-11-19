@@ -295,7 +295,7 @@ export default function LLMRecordsPage() {
           <SelectTrigger size="sm" className="w-56">
             <SelectValue placeholder="Select a task…" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent position="popper" align="start">
             {tasks.length === 0 ? (
               <SelectItem value="__none__" disabled>
                 No task records yet

@@ -193,7 +193,7 @@ function SkillsOverview({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <div className="@container mx-auto w-full max-w-3xl space-y-6">
       <div>
         <h2 className="font-semibold text-base">Skill library overview</h2>
         <p className="text-muted-foreground text-sm">
@@ -202,7 +202,7 @@ function SkillsOverview({
       </div>
 
       {/* stat cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid @lg:grid-cols-4 grid-cols-2 gap-3">
         {stats.map((s) => (
           <div key={s.label} className="rounded-lg border p-3">
             <p className="font-semibold text-2xl tabular-nums">{s.value}</p>
@@ -228,10 +228,10 @@ function SkillsOverview({
                 onClick={() => onSelect(s.name)}
                 className="group flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-muted"
               >
-                <span className="w-40 shrink-0 truncate font-mono text-xs" title={s.name}>
+                <span className="w-40 min-w-0 shrink truncate font-mono text-xs" title={s.name}>
                   {s.name}
                 </span>
-                <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                <span className="relative h-2 min-w-8 flex-1 overflow-hidden rounded-full bg-muted">
                   <span
                     className="absolute inset-y-0 left-0 rounded-full bg-primary/70"
                     style={{ width: `${agg.topCalls > 0 ? (s.calls / agg.topCalls) * 100 : 0}%` }}
@@ -246,7 +246,7 @@ function SkillsOverview({
         )}
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid @lg:grid-cols-2 grid-cols-1 gap-6">
         {/* recent calls */}
         <div className="space-y-2">
           <Label className="text-muted-foreground text-xs">Recent calls</Label>

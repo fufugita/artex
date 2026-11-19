@@ -6,9 +6,12 @@ import {
   Brain,
   Bug,
   ClipboardList,
+  Crosshair,
+  FileText,
   FolderOpen,
   FolderSync,
   LayoutDashboard,
+  Library,
   type LucideIcon,
   MessageSquare,
   Network,
@@ -18,7 +21,6 @@ import {
   Settings2,
   ShieldAlert,
   Sparkles,
-  Swords,
   Target,
   Terminal,
   Wrench,
@@ -48,6 +50,9 @@ interface NavItemBase {
 export interface NavMainLinkItem extends NavItemBase {
   url: string;
   subItems?: never;
+  // Engagement pages open the picked engagement's run: findings filtered to it, or a tab of the run.
+  // `url` stays the page used when no engagement has a run yet (and in search).
+  engagementTarget?: "findings" | "assets" | "report";
 }
 
 export interface NavMainParentItem extends NavItemBase {
@@ -59,29 +64,40 @@ export type NavMainItem = NavMainLinkItem | NavMainParentItem;
 export interface NavGroup {
   id: number;
   label?: string;
+  // The group whose pages follow the picked engagement; it carries the engagement picker.
+  engagement?: boolean;
   items: NavMainItem[];
 }
 
 export const sidebarItems: NavGroup[] = [
   {
     id: 1,
-    label: "Functions",
+    label: "Engagement",
+    engagement: true,
+    items: [
+      { id: "engagement", title: "Overview", url: "/engagement", icon: Crosshair },
+      { id: "findings", title: "Findings", url: "/function/findings", icon: Bug, engagementTarget: "findings" },
+      { id: "tasks", title: "Runs", url: "/function/tasks", icon: Target },
+      { id: "engagement-assets", title: "Assets", url: "/function/assets", icon: Network, engagementTarget: "assets" },
+      { id: "engagement-report", title: "Report", url: "/function/tasks", icon: FileText, engagementTarget: "report" },
+    ],
+  },
+  {
+    id: 2,
+    label: "Operate",
     items: [
       { id: "dashboard", title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-      { id: "engagement", title: "Engagement", url: "/engagement", icon: Swords },
       { id: "chat", title: "Chat", url: "/chat", icon: MessageSquare },
-      { id: "tasks", title: "Tasks", url: "/function/tasks", icon: Target },
-      { id: "findings", title: "Findings", url: "/function/findings", icon: Bug },
       { id: "traffic", title: "Traffic", url: "/function/traffic", icon: Activity },
       { id: "commands", title: "Tool Execution", url: "/function/commands", icon: Terminal },
       { id: "llm-records", title: "LLM Recording", url: "/function/llm-records", icon: Radio },
-      { id: "assets", title: "Assets", url: "/function/assets", icon: Network },
+      { id: "assets", title: "Asset Library", url: "/function/assets", icon: Library },
       { id: "sync", title: "Asset Sync", url: "/function/sync", icon: FolderSync },
       { id: "workspace", title: "Workspace", url: "/function/workspace", icon: FolderOpen },
     ],
   },
   {
-    id: 2,
+    id: 3,
     label: "System",
     items: [
       { id: "llm", title: "LLM", url: "/system/llm", icon: Brain },

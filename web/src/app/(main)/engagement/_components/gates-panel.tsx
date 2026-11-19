@@ -12,10 +12,28 @@ import type { InterceptPending } from "@/lib/types";
  * Gates — the Dramatic Beat (design law 17-19).
  * Renders pending approval requests in æ-CONSOLE kit markup. Approve is
  * deliberate: reject is the first action; Enter never approves.
+ * With `taskIds`, only the gates those runs asked for (one engagement's).
  */
-export function GatesPanel() {
+export function GatesPanel({
+  taskIds,
+  onCount,
+  hideWhenEmpty = false,
+}: {
+  taskIds?: readonly string[];
+  onCount?: (count: number) => void;
+  hideWhenEmpty?: boolean;
+} = {}) {
   const era = useConsoleEra();
-  const [pending, setPending] = React.useState<InterceptPending[]>([]);
+  const [all, setAll] = React.useState<InterceptPending[]>([]);
+  const scope = taskIds?.join(",");
+  const pending = React.useMemo(() => {
+    if (scope === undefined) return all;
+    const only = new Set(scope.split(","));
+    return all.filter((p) => only.has(String(p.task_id ?? "")));
+  }, [all, scope]);
+  React.useEffect(() => {
+    onCount?.(pending.length);
+  }, [pending.length, onCount]);
   const [loaded, setLoaded] = React.useState(false);
   const [busy, setBusy] = React.useState<number | null>(null);
 
@@ -23,7 +41,7 @@ export function GatesPanel() {
     api
       .interceptPending()
       .then((r) => {
-        setPending(r);
+        setAll(r);
         setLoaded(true);
       })
       .catch(() => setLoaded(true));
@@ -48,6 +66,7 @@ export function GatesPanel() {
     }
   };
 
+  if (hideWhenEmpty && pending.length === 0) return null;
   if (!loaded) {
     return (
       <div className="ae-era" data-era={era} data-mode="dark">

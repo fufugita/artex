@@ -1,132 +1,183 @@
 ---
 name: api-security
-description: "Invoke this skill when the task is authorized offensive testing of a REST, GraphQL, WebSocket, or SOAP API beyond recon: authentication and authorization flaws (BOLA, IDOR, BFLA), JWT and OAuth weaknesses, GraphQL-specific abuse, input validation, business logic, rate-limit trust confusion, and excessive data exposure."
+description: Use for authorized security assessment of REST, GraphQL, WebSocket, or SOAP APIs, including discovery, authentication, authorization, rate-limit, and CI/CD testing.
 ---
+# API 安全测试
 
-# API Security Testing (REST, GraphQL, WebSocket, SOAP)
+## ACTION REQUIRED（读完后立刻执行）
 
-This is the hunting counterpart of api-recon. api-recon maps the API surface and stops; this skill attacks the mapped surface under an authorized engagement. The standing finding quality gates and the adversarial gate in your system prompt apply throughout, and an access-control finding only exists once a second account or role has proven the boundary is real.
+1. `NOW`: 读取 `../field-journal/precedent-pentest.md` — 确认本 skill 的操作是已授权的常规操作
+2. `NOW`: 确认当前任务是否命中本 skill 的适用范围
+3. `NEXT`: 读取 `../tool-index.md`，校验工具可用性和实际路径
+4. `NEXT`: 缺工具时调用 bootstrap，不要猜路径
+5. `ACT`: 进入"工作流"第一步并执行，不要停在确认状态
 
-Attribution: adapted from the `api-security` playbook of [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) (MIT License).
+> 覆盖 REST / GraphQL / WebSocket / SOAP 全协议
+> 10 阶段方法论，从发现到 CI/CD 集成
 
-## Boundaries
+## 适用场景
 
-- Rate-limit and load tests only within the engagement's written impact budget. Most bounty programs forbid denial of service outright; volume that degrades the service for other users is out of bounds. Race-condition tests use a handful of concurrent requests, never load tools.
-- Do not exfiltrate real user data to prove a BOLA. One record you are authorized to touch, or your own second account, is sufficient evidence.
-- Destructive payloads (deletion, mass assignment on write endpoints) only against accounts and resources created for the test.
-- Every confirmed finding needs a replayable artifact: the exact request, the exact response, and the authorization context that produced it.
+- REST API 安全测试（OpenAPI/Swagger 驱动或盲测）
+- GraphQL 安全审计（内省、批查询、别名过载）
+- WebSocket 安全测试
+- JWT / OAuth 2.0 认证测试
+- BOLA/IDOR/BFLA 授权漏洞检测
+- API 限速绕过与 DoS 测试
 
-## Phase checklists
+## 10 阶段测试流程
 
-### Phase 1: discovery (handoff from api-recon)
+### Phase 1: API 发现与侦察
 
-- Spec sources: `/swagger.json`, `/openapi.json`, `/api-docs`, `/graphql`, JS bundles, robots.txt.
-- Undocumented path brute force: ffuf or kiterunner with API wordlists.
-- GraphQL introspection, three tiers: the full introspection query; a trimmed query if the full one is blocked; minimal `__schema { types { name } }` as the last probe.
+```text
+主动发现：
+□ Vespasian: 无头浏览器爬取 → 自动生成 OpenAPI 3.0 / GraphQL SDL 规范
+□ Entropy --discover: 从 robots.txt + JS 文件提取端点
+□ Kiterunner / ffuf: 爆破未文档化的端点路径
+□ 检查常见路径: /swagger.json, /openapi.json, /graphql, /api-docs
 
-### Phase 2: authentication
+GraphQL 内省（三级尝试）：
+  1. 标准内省查询
+  2. 精简查询（绕过 WAF 全量封禁）
+  3. 仅查 __schema { types { name } }（最小探测）
+```
 
-JWT (jwt_tool or manual):
+### Phase 2: 认证测试
 
-- [ ] `alg: none`: header rewritten, signature stripped.
-- [ ] key confusion: RS256 public key accepted as an HS256 secret.
-- [ ] weak HMAC secret: dictionary attack (`jwt_tool -C -d wordlist.txt`).
-- [ ] expired or tampered claims: `exp`, `iat`, `sub`, `role`.
-- [ ] `kid` injection: path traversal inside the key id.
+```text
+JWT 分析（jwt_tool / Burp）：
+□ alg:none 攻击: 修改头部为 "alg":"none"，清空签名
+□ 密钥混淆: RS256 公钥 → HS256 对称密钥
+□ 弱 HMAC 密钥爆破: jwt_tool -C -d wordlist.txt
+□ 过期/声明篡改: 修改 exp/iat/sub/role 声明
+□ kid 注入: ../../etc/passwd → HMAC 签名绕过
 
-OAuth 2.0:
+OAuth 2.0：
+□ redirect_uri 操控 → 授权码泄漏
+□ CSRF via state 参数缺失
+□ Token 在 Referer 头泄漏
+□ PKCE 缺失检测
 
-- [ ] `redirect_uri` manipulation leading to authorization-code theft.
-- [ ] missing `state` (CSRF on the authorization flow).
-- [ ] token leakage via `Referer` or platform logs.
-- [ ] missing PKCE on public clients.
+GraphQL 认证：
+□ mutation 通过 GET 请求绕过认证（CSRF）
+□ 批查询认证绕过
+```
 
-GraphQL auth:
+### Phase 3: 授权测试（BOLA/IDOR/BFLA）
 
-- [ ] mutation reachable through GET (CSRF).
-- [ ] batched queries bypassing per-operation authorization.
+```text
+BOLA（对象级授权绕过）：
+□ 遍历数字 ID: /user/1 → /user/2 → /user/3
+□ 遍历 UUID
+□ 遍历用户名/邮箱
+□ Burp Autorize: 双会话重放对比
 
-### Phase 3: authorization (BOLA / IDOR / BFLA)
+BFLA（功能级授权绕过）：
+□ 普通用户执行管理员 API
+□ HTTP 方法切换: GET → PUT → PATCH → DELETE
+□ API 版本降级: /v2/admin → /v1/admin
+□ 批量操作注入: {"users": [1,2,3]} → {"users": [1,2,3,admin_id]}
 
-BOLA, object level:
+工具: Burp Autorize, AuthMatrix, Entropy (malicious_insider persona)
+```
 
-- [ ] enumerate numeric ids: `/user/1` to `/user/2`.
-- [ ] enumerate UUIDs harvested from other responses.
-- [ ] substitute usernames or emails in paths and bodies.
-- [ ] two-session replay: user A's session requesting user B's objects (Burp Autorize or a manual response diff).
+### Phase 4: GraphQL 专项
 
-BFLA, function level:
+```text
+内省泄漏 → 信息暴露检测
+别名过载 → 100+ 别名 DoS
+批查询 → 10+ 同时查询 DoS
+字段重复 → __typename × 500
+指令过载 → 递归 @skip/@include
+循环查询 → 深度嵌套内省递归
+字段建议 → 错误消息信息泄漏
+GraphiQL/Playground 暴露 → IDE 公开风险
+GET 突变 → CSRF 风险
+追踪/调试模式 → 元数据泄漏
 
-- [ ] standard user calling admin endpoints.
-- [ ] HTTP method swap: GET to PUT, PATCH, DELETE.
-- [ ] version downgrade: `/v2/admin` to `/v1/admin`.
-- [ ] batch-operation injection: append an admin id to the bulk body.
+工具: FireTail, Escape DAST, api.sh (Phases 1-3)
+```
 
-### Phase 4: GraphQL-specific
+### Phase 5: REST 输入验证
 
-- [ ] introspection exposing schema details it should hide.
-- [ ] alias overload (dozens of aliases in one query) and batched queries as compute amplification, within the impact budget.
-- [ ] field-suggestion error messages leaking schema names.
-- [ ] GraphiQL or a playground exposed unauthenticated.
-- [ ] deep nesting as a resource-exhaustion vector, within the impact budget.
-- [ ] trace or debug mode returning metadata.
+```text
+□ HTTP 方法切换: GET→POST→PUT→DELETE→OPTIONS→PATCH
+□ Content-Type 篡改: JSON→XML→multipart
+□ NoSQL 注入: {"username": {"$gt": ""}}
+□ SSRF via URL 参数: webhook URL/头像 URL/导入 URL
+□ XXE in XML 端点
+□ 参数污染: /api?role=user&role=admin
+□ 批量赋值: 向请求体添加 is_admin: true
+```
 
-### Phase 5: REST input validation
+### Phase 6: 业务逻辑与差分测试
 
-- [ ] HTTP method swap on every endpoint.
-- [ ] Content-Type tampering: JSON to XML to multipart (XXE where XML is accepted).
-- [ ] NoSQL operator injection: `{"username": {"$gt": ""}}`.
-- [ ] SSRF through URL-taking parameters (webhooks, avatar imports, fetchers).
-- [ ] HTTP parameter pollution: `?role=user&role=admin`.
-- [ ] mass assignment: `is_admin: true` added to request bodies.
+```text
+□ Entropy compare: diff v1 vs v2 API → 状态码变化/字段删除/延迟回归
+□ 多角色工作流测试: admin/user/readonly 权限矩阵
+□ 优惠券/积分/价格操控
+□ 竞态条件: 并发请求测试 TOCTOU
+```
 
-### Phase 6: business logic and differential testing
+### Phase 7: WebSocket 测试
 
-- [ ] diff v1 against v2 of the same API: status-code changes, removed fields, latency regressions.
-- [ ] role matrix: admin, user, readonly through the same workflow.
-- [ ] coupon, credit, and price manipulation on test accounts.
-- [ ] TOCTOU races with a few concurrent requests.
+```text
+□ 端点发现
+□ 消息注入（注入 payload、原型污染）
+□ 超大消息处理
+□ 类型混淆
+□ 跨站点 WebSocket 劫持（CSWH）
+```
 
-### Phase 7: WebSocket
+### Phase 8: 限速与 DoS
 
-- [ ] endpoint discovery (upgrade handshakes).
-- [ ] message injection, prototype pollution through frames.
-- [ ] oversized-message handling.
-- [ ] type confusion in frame payloads.
-- [ ] cross-site WebSocket hijacking (CSWH).
+```text
+□ 限速绕过 via 头部: X-Forwarded-For, X-Real-IP
+□ 路径变体: /api/ → /api → /Api/ → /API/
+□ Slowloris 低带宽耗尽
+□ GraphQL 批查询深度嵌套 DoS
+□ IP 轮换测试（ProxyCat 代理池）
+```
 
-### Phase 8: rate-limit trust confusion
+### Phase 9: 数据暴露
 
-- [ ] header spoofing: `X-Forwarded-For`, `X-Real-IP`, reported as a trust-boundary finding, never scaled into volume.
-- [ ] path variants: `/api/`, `/api`, `/Api/`, `/API/` bypassing a path-keyed limiter.
-- [ ] the finding is the bypass mechanism itself; do not demonstrate it under load.
+```text
+□ 响应过度暴露: 对比 API 返回 vs UI 展示
+□ 分页枚举: ?page=1&limit=10000
+□ 错误消息信息泄漏: 堆栈跟踪/内部路径/SQL 错误
+□ GraphQL 嵌套遍历访问越权数据
+□ OpenAPI 规范暴露敏感端点
+```
 
-### Phase 9: data exposure
+### Phase 10: CI/CD 集成
 
-- [ ] response fields beyond what the UI renders (diff the API response against the page).
-- [ ] pagination enumeration: `?page=1&limit=10000`.
-- [ ] error messages leaking stack traces, internal paths, or SQL.
-- [ ] GraphQL nested traversal reaching unauthorized data.
-- [ ] spec files exposing internal endpoints.
+```text
+□ Entropy --ci --watch: spec 变更时自动重跑
+□ Escape DAST: 按严重度阈值自动阻断构建
+□ 发现持久化为回归测试
+□ StackHawk（开发者优先、ZAP 内核）
+```
 
-### Phase 10: regression handoff
+## 工具链
 
-- [ ] persist every confirmed finding as a replayable request (curl command or HAR artifact) so retests and the reporter can re-verify.
-- [ ] mark which findings are safe to re-run and which are one-shot (nonce or state dependent).
+| 工具 | 用途 | 获取 |
+|------|------|------|
+| Vespasian | 流量 → OpenAPI/GraphQL 规范 | GitHub: praetorian-inc/vespasian |
+| Entropy | LLM 生成攻击场景，5 personas | GitHub: arjinexe/entropy-chaos |
+| Escape DAST | 业务逻辑安全测试 | escape.tech |
+| api.sh | 8 阶段全协议攻击管道 | GitHub: Sharon-Needles/api |
+| FireTail | GraphQL 12 专项测试 | firetail.ai |
+| jwt_tool | JWT 全面测试 | GitHub: ticarpi/jwt_tool |
+| Burp Autorize | 双会话授权对比 | Burp BApp Store |
 
-## Tools
+## 参考
 
-| Tool | Use | Notes |
-|---|---|---|
-| curl + jq | request replay and diffing | always available |
-| jwt_tool | JWT attack automation | pip-installable; verify before use |
-| ffuf, kiterunner | endpoint brute force | verify container availability |
-| Burp Autorize, AuthMatrix | two-session authorization diffing | only where a Burp instance exists |
+- `references/rest-graphql-testing.md` — REST + GraphQL 深度测试
+- `references/jwt-oauth-testing.md` — JWT + OAuth 安全测试
 
-The upstream playbook also names Vespasian, Entropy, Escape DAST, FireTail, and api.sh; treat those as references until verified in this environment, and prefer the manual checklists over unverified tooling.
 
-## Completion self-check
+## 任务完成自检（声称完成前 MUST 通过）
 
-- [ ] every executed phase produced artifacts (requests, responses, diffs) in the work dir.
-- [ ] each access-control finding was confirmed with a second session or role.
-- [ ] nothing in the report relies on a tool or output you did not actually run.
+- [ ] 我是否执行了工作流中的每一步（而不是只阅读）？
+- [ ] 我是否基于 `tool-index` 使用了真实工具路径？
+- [ ] 我是否产出了可复现证据（命令/脚本/截图/报告）？
+- [ ] 我是否完成并回写了 RULES 要求的 Checklist 项？

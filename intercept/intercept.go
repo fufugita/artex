@@ -220,6 +220,9 @@ type Interceptor struct {
 	targets  targetStore
 	resolve  *resolveCache
 	firstUse sync.Map
+	// scopeAuth reports whether a declared scope row of the task covers a host
+	// (nil = scope-derived pins off). See SetScopeAuthorizer.
+	scopeAuth scopeAuthorizer
 	// dial is the base dialer of PinnedDialer: every connection it lets through
 	// is opened here. See SetBaseDialer.
 	dial func(ctx context.Context, network, addr string) (net.Conn, error)

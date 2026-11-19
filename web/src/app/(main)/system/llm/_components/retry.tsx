@@ -183,7 +183,11 @@ export function RetryRuleFields({
   const meta = RETRY_LAYERS[layer];
   const human = humanMs(value.interval_ms);
   return (
-    <div className={compact ? "grid gap-2" : "grid gap-3 rounded-lg border p-3"}>
+    <div
+      className={
+        compact ? "grid grid-cols-[minmax(0,1fr)] gap-2" : "grid grid-cols-[minmax(0,1fr)] gap-3 rounded-lg border p-3"
+      }
+    >
       <div className="grid gap-0.5">
         <div className="flex flex-wrap items-baseline gap-2">
           <Label className="text-sm">{meta.title}</Label>
@@ -201,7 +205,7 @@ export function RetryRuleFields({
         {!compact && <p className="text-muted-foreground text-xs">{meta.desc}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Label htmlFor={`${idPrefix}-${layer}-n`} className="text-muted-foreground text-xs">
             {meta.attemptsLabel}
           </Label>
@@ -213,7 +217,7 @@ export function RetryRuleFields({
             onChange={(n) => onChange({ ...value, attempts: n })}
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Label htmlFor={`${idPrefix}-${layer}-ms`} className="text-muted-foreground text-xs">
             Interval ms
           </Label>
@@ -313,7 +317,7 @@ export function RetryPolicyPanel() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="@container grid gap-4">
       <div className="rounded-lg border bg-muted/30 p-3 text-muted-foreground text-xs leading-relaxed">
         A failed model call passes through five retry layers in turn, innermost to outermost:
         <span className="text-foreground">
@@ -326,7 +330,7 @@ export function RetryPolicyPanel() {
         existed. The first three layers can be overridden per model profile.
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid @2xl:grid-cols-2 @5xl:grid-cols-3 gap-3">
         {(Object.keys(RETRY_LAYERS) as LayerKey[]).map((k) => (
           <RetryRuleFields key={k} layer={k} idPrefix="gl" value={policy[k]} onChange={set(k)} />
         ))}

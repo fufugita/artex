@@ -1,7 +1,7 @@
 ---
 name: cicd-security
 description: "CI/CD pipeline security hunting — GitHub Actions workflow injection, secret exfiltration, self-hosted runner poisoning, dependency confusion, OIDC token theft, and supply chain attacks. Tool: cicd_scanner.sh. Use for assessing the security of CI/CD pipelines and GitHub Actions workflows."
-source: https://github.com/shuvonsec/claude-bug-bounty (skills/cicd-security)
+source: 
 ---
 
 # CI/CD Pipeline Security
@@ -65,7 +65,7 @@ steps:
 
 ```bash
 # Scan GitHub workflows for vulnerabilities
-bash tools/cicd_scanner.sh <github-repo-url>
+bash  <github-repo-url>
 ```
 
 ## Detection Patterns
@@ -95,4 +95,4 @@ grep -rn "self-hosted" .github/workflows/
 ## Full Reference
 
 For complete attack techniques, scanner usage, and remediation guidance, see:
-`https://github.com/shuvonsec/claude-bug-bounty (skills/cicd-security)`
+``

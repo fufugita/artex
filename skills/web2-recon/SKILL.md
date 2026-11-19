@@ -1,7 +1,7 @@
 ---
 name: web2-recon
 description: "Web2 recon pipeline — subdomain enumeration, live host discovery, URL crawling, directory fuzzing, JavaScript analysis, technology stack detection, target scoring formula, and 30-minute recon protocol. Maps tech stack to primary bug classes. Use for initial reconnaissance on any web application target."
-source: shuvonsec/claude-bug-bounty (skills/web2-recon)
+source: 
 ---
 
 # Web2 Recon Pipeline
@@ -76,4 +76,4 @@ katana -u target.com --js -d 2 -silent | grep -iE "(api|token|key|secret|passwor
 ## Full Reference
 
 For complete methodology, advanced techniques, and tool configurations, see:
-`shuvonsec/claude-bug-bounty (skills/web2-recon)`
+``

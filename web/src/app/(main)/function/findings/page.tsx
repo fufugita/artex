@@ -38,6 +38,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useEngagement } from "@/hooks/use-engagement";
 import { api } from "@/lib/api";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
 import { setVisibleInterval } from "@/lib/polling";
@@ -230,8 +231,23 @@ export default function FindingsPage() {
         // Ignore malformed or legacy preferences and retain the defaults.
       }
     }
+    // ?task=<id> (the sidebar's Engagement › Findings link) opens the list on that run.
+    const fromUrl = new URLSearchParams(window.location.search).get("task");
+    if (fromUrl) setTask(fromUrl);
     setPreferencesHydrated(true);
   }, []);
+
+  // Picking another engagement while here moves the run filter to that engagement's run.
+  const { current: engagement } = useEngagement();
+  const engagementSlug = engagement?.slug;
+  const engagementRun = engagement?.primary ? String(engagement.primary.id) : "";
+  const lastEngagement = React.useRef<string | undefined>(undefined);
+  React.useEffect(() => {
+    if (!engagementSlug) return;
+    const previous = lastEngagement.current;
+    lastEngagement.current = engagementSlug;
+    if (previous !== undefined && previous !== engagementSlug && engagementRun) setTask(engagementRun);
+  }, [engagementSlug, engagementRun]);
 
   React.useEffect(() => {
     if (!preferencesHydrated) return;

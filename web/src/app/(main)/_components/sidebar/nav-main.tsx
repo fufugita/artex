@@ -28,7 +28,9 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useEngagement } from "@/hooks/use-engagement";
 import { api } from "@/lib/api";
+import type { Engagement } from "@/lib/engagements";
 import { setVisibleInterval } from "@/lib/polling";
 import { cn } from "@/lib/utils";
 import type {
@@ -39,11 +41,14 @@ import type {
   NavMainParentItem,
 } from "@/navigation/sidebar/sidebar-items";
 
+import { EngagementPicker } from "../engagement-picker";
+
 interface NavMainProps {
   readonly items: readonly NavGroup[];
 }
 interface NavItemProps {
   readonly item: NavMainItem;
+  readonly engagement: Engagement | null;
   readonly isItemActive: (item: NavMainItem) => boolean;
   readonly isSubItemActive: (url: string) => boolean;
   readonly isSubmenuOpen: (item: NavMainParentItem) => boolean;
@@ -51,6 +56,8 @@ interface NavItemProps {
 
 interface NavLinkItemProps {
   readonly item: NavMainLinkItem;
+  readonly href: string;
+  readonly engagement: Engagement | null;
   readonly isActive: boolean;
   readonly showIconFallback: boolean;
 }
@@ -85,6 +92,20 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
   return Boolean(item.subItems?.length);
 }
 
+// Static export serves pages with a trailing slash ("/dashboard/"); nav urls carry none.
+function trimSlash(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, "") : path;
+}
+
+// Where an Engagement link goes for the picked engagement: its findings, or a tab of its run.
+function linkHref(item: NavMainLinkItem, engagement: Engagement | null): string {
+  const run = engagement?.primary?.id;
+  if (!item.engagementTarget || !run) return item.url;
+  const id = encodeURIComponent(run);
+  if (item.engagementTarget === "findings") return `/function/findings?task=${id}`;
+  return `/function/tasks/detail?id=${id}&tab=${item.engagementTarget}`;
+}
+
 export function NavMain({ items }: NavMainProps) {
   const rawPath = usePathname();
   // Route segments contain Chinese, so the pathname may be percent-encoded; decode it before comparing against nav urls so highlighting hits.
@@ -96,16 +117,20 @@ export function NavMain({ items }: NavMainProps) {
     }
   })();
 
+  const { current } = useEngagement();
+
   const isItemActive = (item: NavMainItem) => {
     if (hasSubItems(item)) {
       return item.subItems.some((sub) => path.startsWith(sub.url));
     }
+    // these open a tab of the engagement's run, not the page in `url`
+    if (item.engagementTarget === "assets" || item.engagementTarget === "report") return false;
 
-    return path === item.url;
+    return trimSlash(path) === trimSlash(item.url);
   };
 
   const isSubItemActive = (url: string) => {
-    return path === url;
+    return trimSlash(path) === trimSlash(url);
   };
 
   const isSubmenuOpen = (item: NavMainParentItem) => {
@@ -121,12 +146,14 @@ export function NavMain({ items }: NavMainProps) {
               {group.label}
             </SidebarGroupLabel>
           )}
+          {group.engagement && <EngagementPicker variant="sidebar" className="mb-1.5" />}
           <SidebarGroupContent>
             <SidebarMenu>
               {group.items.map((item) => (
                 <NavItem
                   key={item.id}
                   item={item}
+                  engagement={group.engagement ? current : null}
                   isItemActive={isItemActive}
                   isSubItemActive={isSubItemActive}
                   isSubmenuOpen={isSubmenuOpen}
@@ -140,12 +167,20 @@ export function NavMain({ items }: NavMainProps) {
   );
 }
 
-function NavItem({ item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItemProps) {
+function NavItem({ item, engagement, isItemActive, isSubItemActive, isSubmenuOpen }: NavItemProps) {
   const { state, isMobile } = useSidebar();
   const isCollapsedDesktop = state === "collapsed" && !isMobile;
 
   if (!hasSubItems(item)) {
-    return <NavLinkItem item={item} isActive={isItemActive(item)} showIconFallback={isCollapsedDesktop} />;
+    return (
+      <NavLinkItem
+        item={item}
+        href={linkHref(item, engagement)}
+        engagement={engagement}
+        isActive={isItemActive(item)}
+        showIconFallback={isCollapsedDesktop}
+      />
+    );
   }
 
   if (isCollapsedDesktop) {
@@ -163,15 +198,17 @@ function NavItem({ item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItem
 }
 
 // InterceptPendingBadge polls /api/intercept/pending every 5 s and shows a red
-// count badge when there are unresolved approval requests.
-function InterceptPendingBadge() {
+// count badge when there are unresolved approval requests (only those of `taskIds` when given).
+function InterceptPendingBadge({ taskIds }: { taskIds?: readonly string[] }) {
   const [count, setCount] = React.useState(0);
+  const scope = taskIds?.join(",");
   React.useEffect(() => {
     let live = true;
+    const only = scope === undefined ? null : new Set(scope.split(","));
     async function poll() {
       try {
         const list = await api.interceptPending();
-        if (live) setCount(list.length);
+        if (live) setCount(only ? list.filter((p) => only.has(String(p.task_id ?? ""))).length : list.length);
       } catch {
         /* ignore */
       }
@@ -182,7 +219,7 @@ function InterceptPendingBadge() {
       live = false;
       stopPolling();
     };
-  }, []);
+  }, [scope]);
   if (count === 0) return null;
   return (
     <SidebarMenuBadge
@@ -194,13 +231,17 @@ function InterceptPendingBadge() {
   );
 }
 
-function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
+function NavLinkItem({ item, href, engagement, isActive, showIconFallback }: NavLinkItemProps) {
+  let badge = <NavItemBadge badge={item.badge} />;
+  if (item.id === "approvals") badge = <InterceptPendingBadge />;
+  else if (item.id === "engagement" && engagement)
+    badge = <InterceptPendingBadge taskIds={engagement.tasks.map((t) => String(t.id))} />;
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild aria-disabled={item.disabled} tooltip={item.title} isActive={isActive}>
         <Link
           prefetch={false}
-          href={item.url}
+          href={href}
           target={item.newTab ? "_blank" : undefined}
           rel={item.newTab ? "noreferrer" : undefined}
         >
@@ -208,7 +249,7 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
           <span>{item.title}</span>
         </Link>
       </SidebarMenuButton>
-      {item.id === "approvals" ? <InterceptPendingBadge /> : <NavItemBadge badge={item.badge} />}
+      {badge}
     </SidebarMenuItem>
   );
 }

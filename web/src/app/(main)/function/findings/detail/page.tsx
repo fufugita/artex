@@ -48,9 +48,13 @@ function fmtTime(ts: string) {
 // FieldRow is one label/value line in the right-hand status panel.
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-3 py-2.5">
-      <span className="shrink-0 pt-0.5 text-muted-foreground text-xs">{label}</span>
-      <div className="flex min-w-0 flex-col items-end gap-1 text-right text-sm [&>*]:max-w-full">{children}</div>
+    <div className="@container py-2.5">
+      <div className="flex @max-[15rem]:flex-col items-start justify-between @max-[15rem]:gap-1 gap-3">
+        <span className="shrink-0 pt-0.5 text-muted-foreground text-xs">{label}</span>
+        <div className="flex min-w-0 flex-col @max-[15rem]:items-start items-end gap-1 @max-[15rem]:self-stretch @max-[15rem]:text-left text-right text-sm [&>*]:max-w-full">
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

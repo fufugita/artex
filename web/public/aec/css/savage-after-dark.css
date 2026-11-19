@@ -164,7 +164,7 @@
 :root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=command-item],
 :root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=context-menu-item],
 :root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=menubar-item] { border-radius: min(var(--corner), 12px); }
-:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=tooltip-content] { border-radius: var(--corner); background: var(--ink); color: var(--ground); font: 500 11px/1.3 var(--font-mono); letter-spacing: .03em; }
+:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=tooltip-content] { border-radius: min(var(--corner), 10px); background: var(--night); color: var(--nightink); border: 1px solid color-mix(in srgb, var(--edge) 70%, transparent); box-shadow: 0 12px 32px color-mix(in srgb, var(--night) 80%, transparent); font: 500 11px/1.45 var(--font-mono); letter-spacing: .02em; }
 :root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=separator] { background: var(--line); }
 :root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=skeleton] { background: color-mix(in srgb, var(--ink) 7%, var(--raise)); }
 :root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] [data-slot=sidebar-inset] { background: transparent; }
@@ -328,3 +328,209 @@
 /* the ⌘K key in the SYNK bar is a link: centre its label; a lede set straight in a kit panel gets the panel's inset */
 .ae-era .aec-key { display: inline-grid; place-items: center; text-decoration: none; }
 .ae-era .aec-panel > .aec-lede { padding: 0 16px 16px; }
+
+
+/* 12. Islands size to their column, not the window. The console kit sets its breakpoints on the viewport (a full-screen console);
+   in the app the SYNK bar and the gates sit in the content column beside the sidebar, so they answer to their own width. */
+.ae-era:has(> .aec-top), .ae-era:has(> .aec-gate) { container-type: inline-size; }
+.ae-era > .aec-top { gap: 14px; min-width: 0; }
+.ae-era > .aec-top > * { min-width: 0; }
+.ae-era > .aec-top .aec-synk { display: flex; flex: 0 1 auto; margin-inline: auto; }
+.ae-era > .aec-top .aec-synk svg { flex: 0 1 220px; min-width: 64px; width: auto; }
+.ae-era > .aec-top .aec-crumbs { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.ae-era > .aec-top .aec-tray { flex: none; margin-left: auto; }
+@container (max-width: 980px) { .ae-era > .aec-top .aec-crumbs { display: none; } }
+@container (max-width: 640px) { .ae-era > .aec-top .aec-synk svg { display: none; } }
+@container (max-width: 480px) { .ae-era > .aec-top .aec-world { display: none; } }
+@container (max-width: 760px) {
+  .ae-era[data-era] > .aec-gate { grid-template-columns: minmax(0, 1fr); border-radius: min(var(--corner), 28px); padding: 20px 20px 20px 108px; transform: none; margin: 0; }
+  .ae-era[data-era] > .aec-gate.aec-gate--big { padding-left: 138px; }
+  .ae-era[data-era] > .aec-gate > * { transform: none; }
+  .ae-era[data-era="savage"] > .aec-gate .aec-gate__deco { top: 22px; margin-top: 0; }
+  .ae-era[data-era] > .aec-gate .aec-gate__acts { justify-content: flex-start; flex-wrap: wrap; }
+}
+@container (max-width: 520px) {
+  .ae-era[data-era] > .aec-gate, .ae-era[data-era] > .aec-gate.aec-gate--big { padding: 20px; }
+  .ae-era[data-era] > .aec-gate .aec-gate__deco { display: none; }
+}
+/* the command plate on a gate wraps long commands; a capsule can't hold several lines, so it rounds like a card instead */
+.ae-era > .aec-gate .aec-plate { max-width: 100%; border-radius: min(var(--aec-rc), 16px); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ae-era > .aec-gate .aec-gate__meta, .ae-era > .aec-gate .aec-kicker { overflow-wrap: anywhere; }
+
+/* 13. A sticky table column (the tasks table's Actions) stays opaque in every row state; the row tint is mixed into the
+   card, so the cells scrolled beneath it never show through its buttons */
+:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=table-row]:hover > .sticky { background-color: color-mix(in srgb, var(--ink) 4%, var(--card)); }
+:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=table-row][data-state=selected] > .sticky { background-color: color-mix(in srgb, var(--signal) 12%, var(--raise)); }
+
+/* 14. The gate after dark. In Savage after dark a gate is a black-chrome card rimmed in sky cyan, not a cyan slab: on a dark
+   console a page of cyan cards outshouts everything else. Cyan stays only where it marks the human call (the rim and its
+   low glow, the gate number, the Approve button, the gate counters), and its fills are cut with night so they don't glare. */
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate {
+  --g-bg: color-mix(in srgb, var(--flare) 5%, var(--night));
+  --g-ink: var(--ink);
+  border: 1.5px solid transparent;
+  background:
+    radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--signal) 20%, transparent), transparent 70%) padding-box,
+    linear-gradient(var(--g-bg), var(--g-bg)) padding-box,
+    linear-gradient(120deg, color-mix(in srgb, var(--flare) 75%, transparent), color-mix(in srgb, var(--flare) 14%, transparent) 38%,
+      color-mix(in srgb, var(--signal) 45%, transparent) 68%, color-mix(in srgb, var(--flare) 55%, transparent)) border-box;
+  box-shadow: 0 0 28px -10px color-mix(in srgb, var(--flare) 45%, transparent), 0 16px 36px color-mix(in srgb, var(--night) 70%, transparent);
+  color: var(--g-ink);
+}
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-kicker { color: color-mix(in srgb, var(--ink) 70%, var(--night)); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-kicker b { color: var(--flare); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-gate__meta { color: var(--mute); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-plate { background: color-mix(in srgb, var(--night) 82%, black); box-shadow: inset 0 0 0 1px var(--line); color: var(--nightink); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-gbtn { border-color: color-mix(in srgb, var(--ink) 38%, transparent); color: var(--ink); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-gbtn:hover:not(:disabled) { border-color: var(--ink); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-gbtn--go { background: color-mix(in srgb, var(--flare) 78%, var(--night)); border-color: transparent; color: var(--onflare); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-gbtn--go:hover:not(:disabled) { background: var(--flare); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-gbtn--go::after { background: var(--onflare); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-gbtn:disabled { opacity: .55; cursor: progress; }
+/* the black hole reads on the dark card by its ring, so the ring takes a touch of the rim's cyan */
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era > .aec-gate .aec-gate__deco {
+  background: radial-gradient(circle, var(--night) 0 50%, var(--signal) 53% 57%, color-mix(in srgb, var(--flare) 35%, transparent) 61%, transparent 70%); }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .aec-gatecount, :root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] [data-slot=sidebar-menu-badge][data-gate], :root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] [data-status-chip=gate] { background: color-mix(in srgb, var(--flare) 78%, var(--night)); color: var(--onflare); }
+
+/* 15. Capsules keep their contents inside the curve. A Savage capsule's ends are half its height round, so whatever sits near
+   its top or bottom edge needs more room than the straight sides do: the overview seats' meter and ring move in from the
+   ends, and an input group that holds a textarea or a row of buttons (the task composers) rounds like a textarea instead. */
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .nv-seats .aec-seat { padding: 14px 20px 14px 16px; }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .nv-seats .aec-seat__meter { margin: 8px 6px 0 14px; }
+:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=input-group]:has(> textarea, > [data-align=block-start], > [data-align=block-end]) { border-radius: min(var(--corner), 18px); }
+
+/* 16. The naevis mark (public/logo.png): a black hole in an electric ring, crossed by a tilted disk. On the Savage sign-in
+   panel it shows in colour over a black core, its ring laid on the panel's electric circle, instead of a white silhouette
+   inside a drawn black hole. */
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .h-dvh > .bg-primary > div::before { content: none; }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .h-dvh > .bg-primary img { width: 300px; max-width: none; height: auto; opacity: 1; filter: none; border-radius: 50%;
+  background: radial-gradient(circle closest-side, #000 0 48%, transparent 49%); }
+
+/* 17. Floating and boxed parts keep their contents in. A tooltip is a dark card with small corners (a capsule tooltip turns
+   into a bright ellipse once it holds a list), its arrow takes the card's colour, and a tooltip that holds a list scrolls
+   past 60% of the screen instead of running off it. Dialog and sheet footers that bleed to the edge take the dialog's
+   corner. The engagement panel's scope list and findings table sit inside the panel's padding, clear of its corners. */
+:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=tooltip-content] .fill-foreground { fill: var(--night); background-color: var(--night); }
+:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=tooltip-content]:has(> div, > ul, > p) { max-height: min(60vh, 420px); overflow-y: auto; overscroll-behavior: contain; }
+:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) :is([data-slot=dialog-footer], [data-slot=alert-dialog-footer], [data-slot=sheet-footer]) {
+  border-bottom-left-radius: calc(min(var(--corner), 20px) - 1px); border-bottom-right-radius: calc(min(var(--corner), 20px) - 1px); }
+.ae-era > .aec-panel > .aec-meta { padding: 0 16px 12px; }
+.ae-era > .aec-panel > .aec-tablewrap { padding: 0 14px 14px; }
+
+/* 18. A select's trigger never grows past its container: a long value ends in an ellipsis instead of running off a sheet */
+:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=select-trigger] { max-width: 100%; }
+:root[data-theme-preset="synk"]:is([data-era="savage"][data-mode="dark"], [data-era="ice"], [data-era="nextlevel"], [data-era="girls"], [data-era="drama"], [data-era="armageddon"], [data-era="dirtywork"], [data-era="richman"], [data-era="lemonade"]) [data-slot=select-trigger] > [data-slot=select-value] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 19. A label that has to read whole keeps its width: in the console bar the world label never shrinks, and the crumbs
+   take the squeeze and end in an ellipsis. */
+.ae-era > .aec-top .aec-world { flex: none; }
+
+/* 20. Cyber type: Armageddon's face in Savage after dark. The P.O.S colours, chrome rims and capsules stay; titles,
+   headings, the world label and big numbers take Michroma, wide sci-fi capitals with tracking. Body text stays Sora and
+   readouts JetBrains Mono. Michroma has one weight, so titles drop the faux bold. */
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"],
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era[data-era="savage"],
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .aec[data-era="savage"] {
+  --face: var(--font-michroma);
+  --aec-title-size: 34px; --aec-title-weight: 400; --aec-title-track: .1em; --aec-title-lh: 1.1;
+  --aec-h-size: 12px; --aec-h-weight: 400; --aec-h-case: uppercase; --aec-h-track: .2em; --aec-h-style: normal;
+}
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] :is(h1:is(.text-lg, .text-xl, .text-2xl), h2:is(.text-base, .text-lg, .text-xl, .text-2xl), [data-slot=card-title], [data-slot=dialog-title], [data-slot=sheet-title], [data-slot=alert-dialog-title]) {
+  font-weight: 400; letter-spacing: .03em;
+}
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] h1:is(.text-lg, .text-xl, .text-2xl) { font-size: 24px; letter-spacing: .1em; text-transform: uppercase; }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .ae-era .aec-title { text-transform: uppercase; }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .aec-world { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .h-dvh > .bg-background h2 { font-weight: 400; font-size: 34px; letter-spacing: .08em; text-transform: uppercase; }
+
+/* 21. The engagement view (engagement/_components/engagement-panel.tsx): one engagement at a time. A head with the
+   picker, five numbers, its gates when any wait, one findings list with the naevis ledger beside it, then scope and
+   runs side by side. The island answers to its own width. */
+.ae-era.nv-eng { container-type: inline-size; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.nv-eng p { margin: 0; }
+.nv-eng .nv-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+.nv-eng .nv-head__t { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.nv-eng .nv-head__side { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
+.nv-eng .nv-title { margin: 0; padding-bottom: 2px; font-family: var(--face), var(--font-sans); font-size: var(--aec-title-size, 40px); font-weight: var(--aec-title-weight, 700);
+  letter-spacing: var(--aec-title-track, 0); line-height: var(--aec-title-lh, 1.05); color: var(--ink); overflow-wrap: anywhere; }
+:root[data-theme-preset="synk"][data-era="savage"][data-mode="dark"] .nv-eng .nv-title {
+  background: linear-gradient(180deg, var(--ink) 0%, var(--edge) 40%, var(--raise) 49%, var(--ink) 56%, var(--mute) 78%, var(--ink) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: .5px color-mix(in srgb, var(--ink) 65%, transparent);
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--signal) 50%, transparent)); }
+.nv-eng .aec-h { font-size: var(--aec-h-size, 17px); font-weight: var(--aec-h-weight, 700); letter-spacing: var(--aec-h-track, 0); text-transform: var(--aec-h-case, none); }
+.nv-eng .nv-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.nv-eng .nv-kpi { gap: 8px; padding: 14px 16px 16px; }
+.nv-eng .nv-kpi__k { display: flex; justify-content: space-between; gap: 8px; font: 500 10.5px/14px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.nv-eng .nv-kpi__v { font-family: var(--face), var(--font-mono); font-size: 26px; font-weight: 400; letter-spacing: .04em; line-height: 1.1; color: var(--ink);
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv-eng .nv-kpi__v small { margin-left: 4px; font-size: .5em; letter-spacing: .06em; color: var(--mute); }
+.nv-eng .nv-kpi__s { font: 400 11.5px/16px var(--font-mono); color: var(--mute); }
+.nv-eng .nv-kpi--gate .nv-kpi__v { color: var(--flare); }
+.nv-eng .nv-bars { display: flex; gap: 2px; height: 6px; overflow: hidden; border-radius: 3px; background: var(--line); }
+.nv-eng .nv-bars i { display: block; height: 100%; }
+.nv-eng .nv-bars .c { background: var(--alert); }
+.nv-eng .nv-bars .h { background: color-mix(in srgb, var(--alert) 62%, var(--ink)); }
+.nv-eng .nv-bars .m { background: var(--ink); }
+.nv-eng .nv-bars .l { background: var(--edge); }
+.nv-eng .nv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.nv-eng .aec-panel > .aec-tablewrap { padding: 0 14px 14px; }
+.nv-eng .nv-sync { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 16px 12px; padding: 10px 10px 10px 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--night) 70%, var(--raise)); box-shadow: inset 0 0 0 1px var(--line); font: 400 12px/17px var(--font-mono); color: var(--mute); }
+.nv-eng .nv-sync b { color: var(--ink); font-weight: 600; }
+.nv-eng .nv-sync > span:not([class]) { flex: 1 1 260px; min-width: 0; }
+.nv-eng .nv-sync__dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--ningning, var(--signal)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ningning, var(--signal)) 22%, transparent); }
+.nv-eng .nv-sync__dot.is-off { background: var(--mute); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mute) 18%, transparent); }
+.nv-eng .nv-sync__end { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.nv-eng .nv-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 16px 10px; }
+.nv-eng .nv-led { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 11px; font: 600 10.5px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.nv-eng .nv-led--in { color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
+.nv-eng .nv-led--out { color: var(--mute); box-shadow: inset 0 0 0 1px var(--line);
+  background: repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--edge) 20%, transparent) 5px 6px); }
+.nv-eng .nv-led--only { color: var(--flare); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--flare) 55%, transparent); }
+.nv-eng .nv-led--none { color: var(--mute); padding: 0; }
+.nv-eng .nv-led-cell { display: inline-flex; align-items: center; gap: 6px; }
+.nv-eng .nv-push { height: 22px; padding: 0 9px; border: 1px solid var(--edge); border-radius: 11px; background: transparent; color: var(--ink);
+  font: 600 10.5px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.nv-eng .nv-push:hover:not(:disabled) { border-color: var(--ink); }
+.nv-eng .nv-push:disabled { opacity: .5; cursor: progress; }
+.nv-eng .aec-table td.nv-name { min-width: 200px; white-space: normal; }
+.nv-eng .aec-table td.nv-name a { color: inherit; text-decoration: none; }
+.nv-eng .aec-table td.nv-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nv-eng .aec-table td.nv-asset { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.nv-eng .aec-table tr.nv-only td { color: var(--mute); }
+.nv-eng .aec-table tr.nv-only--first td { border-top: 1px dashed var(--edge); }
+.nv-eng .aec-table td.nv-none { padding: 18px 12px; color: var(--mute); text-align: center; }
+.nv-eng .nv-pad { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.nv-eng .nv-pad .aec-meta { grid-template-columns: 76px minmax(0, 1fr); }
+.nv-eng .nv-goal { font-family: var(--font-sans); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.nv-eng .nv-tags { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.nv-eng .nv-tag { display: inline-flex; align-items: center; max-width: 100%; height: 24px; padding: 0 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line);
+  font: 400 12px/1 var(--font-mono); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv-eng .nv-tag--x { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--alert); }
+.nv-eng .nv-runs { list-style: none; margin: 0; padding: 0 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.nv-eng .nv-run { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 12px 16px; border-radius: 16px;
+  background: color-mix(in srgb, var(--night) 55%, var(--raise)); box-shadow: inset 0 0 0 1px var(--line); }
+.nv-eng .nv-run__n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12.5px/18px var(--font-mono); color: var(--ink); text-decoration: none; }
+.nv-eng .nv-run__n:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nv-eng .nv-run__m { grid-column: 1 / -1; font: 400 11.5px/16px var(--font-mono); color: var(--mute); }
+.nv-eng .nv-meter { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.nv-eng .nv-meter i { display: block; height: 100%; background: var(--signal); }
+.nv-eng .nv-empty { padding-bottom: 16px; }
+.nv-eng .nv-empty .aec-lede { max-width: 620px; padding: 0 16px; }
+@container (max-width: 760px) { .nv-eng .nv-pair { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 980px) { .nv-eng .nv-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 560px) { .nv-eng .nv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* the picker: a plain card button in every theme; in the synk eras a chrome-rimmed capsule with the era face */
+:root[data-theme-preset="synk"] [data-engagement-picker="hero"] { border: 1.5px solid transparent; border-radius: min(var(--corner, 14px), 24px);
+  background: linear-gradient(var(--raise), var(--raise)) padding-box, var(--rim, linear-gradient(var(--edge), var(--edge))) border-box; }
+:root[data-theme-preset="synk"] [data-engagement-picker] [data-engagement-name] { font-family: var(--face), var(--font-sans); font-weight: 400; letter-spacing: .06em; text-transform: uppercase; }
+:root[data-theme-preset="synk"] [data-engagement-picker="sidebar"] { border-radius: min(var(--corner, 12px), 12px); }
+:root[data-theme-preset="synk"] [data-engagement-picker="sidebar"] [data-engagement-name] { font-size: 12px; }
+[data-engagement-status="running"], [data-engagement-status="queued"] { color: var(--prompt, #3b82f6); }
+[data-engagement-status="paused"] { color: var(--flare, #f59e0b); }
+[data-engagement-status="failed"] { color: var(--alert, #ef4444); }
+[data-engagement-status="done"], [data-engagement-status="idle"] { color: var(--mute, #94a3b8); }
+.nv-eng fieldset.nv-seg { margin: 0; min-width: 0; }
+.nv-eng .nv-allin { align-self: center; font: 600 10.5px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+/* a sidebar item with a count badge keeps its label clear of the badge (the gate count on Overview and Approval Records) */
+[data-sidebar=menu-item]:has(> [data-sidebar=menu-badge]) > [data-sidebar=menu-button] { padding-right: 2rem; }
