@@ -16,6 +16,9 @@ func TestPromptSeedsCarryAdversarialGate(t *testing.T) {
 				"Eliminations need evidence at the same bar as confirmations",
 				"Do not merge distinct candidates",
 				"Zero confirmed findings is a valid outcome",
+				// The convergence test: a clean sweep is a wall, not an exit.
+				"A clean result is a wall, not an exit",
+				"zero new testable ideas",
 			} {
 				if !strings.Contains(tmpl, marker) {
 					t.Errorf("%s seed missing adversarial-gate marker %q", name, marker)
