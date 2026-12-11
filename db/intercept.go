@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -33,7 +34,7 @@ type InterceptPending struct {
 	ID             int64           `json:"id"`
 	RuleID         *int64          `json:"rule_id"`
 	ConversationID *int64          `json:"conversation_id"`
-	TaskID         *string         `json:"task_id"`
+	TaskID         *int64          `json:"task_id"`
 	AgentName      string          `json:"agent_name"`
 	ToolName       string          `json:"tool_name"`
 	ToolInput      json.RawMessage `json:"tool_input"`
@@ -112,6 +113,11 @@ func (d *DB) ToggleInterceptRule(id int64, enabled bool) error {
 // CreateInterceptPending inserts a pending approval record and returns its ID.
 // convID == 0 → conversation_id stored as NULL (background task).
 // taskID == "" → task_id stored as NULL.
+//
+// task_id is BIGINT since migration 0007. The string signature is kept because
+// most callers carry the id as text out of an HTTP path or a tool argument; a
+// value that is not a positive integer is treated as "no task", which is the
+// only meaning an empty or malformed id can have.
 func (d *DB) CreateInterceptPending(ruleID, convID int64, taskID, agentName, toolName string, input []byte, reason string, audits ...*InterceptAudit) (int64, error) {
 	raw := json.RawMessage(input)
 	if len(raw) == 0 {
@@ -121,9 +127,9 @@ func (d *DB) CreateInterceptPending(ruleID, convID int64, taskID, agentName, too
 	if convID != 0 {
 		convIDPtr = &convID
 	}
-	var taskIDPtr *string
-	if taskID != "" {
-		taskIDPtr = &taskID
+	var taskIDPtr *int64
+	if n, err := strconv.ParseInt(strings.TrimSpace(taskID), 10, 64); err == nil && n > 0 {
+		taskIDPtr = &n
 	}
 	// ruleID == 0 → NULL: the LLM fallback judge has no owning rule.
 	var ruleIDPtr *int64
@@ -212,7 +218,7 @@ func (d *DB) ListPendingInterceptsForTasks(taskIDs []string) ([]InterceptPending
 		return []InterceptPending{}, nil
 	}
 	rows, err := d.Query(`SELECT `+interceptPendingCols+` FROM intercept_pending
-WHERE status='pending' AND task_id = ANY($1::text[]) ORDER BY created_at DESC`, taskIDs)
+WHERE status='pending' AND task_id = ANY($1::bigint[]) ORDER BY created_at DESC`, taskIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -351,7 +357,7 @@ func (d *DB) ListAllInterceptsPage(page, size int, filter InterceptApprovalFilte
 
 // ListTaskIntercepts returns all intercept_pending rows for a specific task (newest first).
 func (d *DB) ListTaskIntercepts(taskID string) ([]InterceptApprovalRow, error) {
-	rows, err := d.Query(approvalRowSelect+` WHERE ip.task_id=$1 ORDER BY ip.created_at DESC`, taskID)
+	rows, err := d.Query(approvalRowSelect+` WHERE ip.task_id=$1::bigint ORDER BY ip.created_at DESC`, taskID)
 	if err != nil {
 		return nil, err
 	}
@@ -392,7 +398,9 @@ func (d *DB) listInterceptsPage(taskID string, page, size int, filter InterceptA
 			conditions = append(conditions, column+"=$"+fmt.Sprint(len(args)))
 		}
 	}
-	add("ip.task_id", taskID)
+	// task_id is BIGINT since migration 0007; the filter keeps taking a string
+	// from the API layer, so cast here rather than at every call site.
+	add("ip.task_id::text", taskID)
 	add("ip.status", filter.Status)
 	add(approvalDecisionSource, filter.DecisionSource)
 	// Stored actor only, the same value the rows display: deriving it from

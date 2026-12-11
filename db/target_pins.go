@@ -24,11 +24,12 @@ func (s TargetScopeRef) check() error {
 	return nil
 }
 
-// pendingScope is the scope as intercept_pending stores it: task_id is TEXT
-// there, and the column of the other kind is NULL.
-func (s TargetScopeRef) pendingScope() (taskID *string, convID *int64) {
+// pendingScope is the scope as intercept_pending stores it: task_id is BIGINT
+// there (migration 0007; it was TEXT, which forced casts and left deleted
+// tasks' gate rows behind), and the column of the other kind is NULL.
+func (s TargetScopeRef) pendingScope() (taskID *int64, convID *int64) {
 	if s.TaskID > 0 {
-		v := strconv.FormatInt(s.TaskID, 10)
+		v := s.TaskID
 		return &v, nil
 	}
 	return nil, &s.ConversationID
@@ -181,7 +182,7 @@ func settleTaskTargetRequests(tx *sql.Tx, taskID int64) error {
 	_, err := tx.Exec(`UPDATE intercept_pending SET status='denied', decided_at=NOW(), decided_by='system',
 	audit=CASE WHEN audit IS NULL THEN NULL ELSE audit ||
 	'{"effective_action":"deny","decision_reason":"task deleted","execution_status":"not_executed"}'::jsonb END
-WHERE COALESCE(task_id,'')=$1 AND status='pending' AND target_key IS NOT NULL`, strconv.FormatInt(taskID, 10))
+WHERE COALESCE(task_id,0)=$1 AND status='pending' AND target_key IS NOT NULL`, taskID)
 	return err
 }
 
@@ -222,7 +223,7 @@ func (d *DB) FindOrCreateTargetRequest(r TargetRequest) (id int64, created bool,
 	err = d.QueryRow(`
 INSERT INTO intercept_pending(rule_id, conversation_id, task_id, agent_name, tool_name, tool_input, reason, decision_source, audit, target_key)
 VALUES ($1, $2, $3, $4, $5, $6, $7, 'target', $8, $9)
-ON CONFLICT (COALESCE(task_id,''), COALESCE(conversation_id,0), target_key)
+ON CONFLICT (COALESCE(task_id,0), COALESCE(conversation_id,0), target_key)
     WHERE status = 'pending' AND target_key IS NOT NULL
 DO NOTHING RETURNING id`,
 		ruleID, convID, taskID, r.AgentName, r.ToolName, raw, r.Reason, firstAudit([]*InterceptAudit{r.Audit}), key).Scan(&id)
@@ -232,12 +233,12 @@ DO NOTHING RETURNING id`,
 	if !errors.Is(err, sql.ErrNoRows) {
 		return 0, false, err
 	}
-	taskKey := ""
+	var taskKey int64
 	if taskID != nil {
 		taskKey = *taskID
 	}
 	err = d.QueryRow(`SELECT id FROM intercept_pending
-WHERE COALESCE(task_id,'')=$1 AND COALESCE(conversation_id,0)=$2 AND target_key=$3 AND status='pending'`,
+WHERE COALESCE(task_id,0)=$1 AND COALESCE(conversation_id,0)=$2 AND target_key=$3 AND status='pending'`,
 		taskKey, r.Scope.ConversationID, key).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, false, nil

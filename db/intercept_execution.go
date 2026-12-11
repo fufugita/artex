@@ -3,7 +3,6 @@ package db
 import (
 	"errors"
 	"fmt"
-	"strconv"
 )
 
 var ErrInterceptTaskDeleted = errors.New("task has been deleted or archived")
@@ -15,7 +14,7 @@ var ErrInterceptExecutionUnavailable = errors.New("no uniquely relatable origina
 // It is not model context and never falls back to matching command text.
 type InterceptExecution struct {
 	ConversationID *int64     `json:"conversation_id,omitempty"`
-	TaskID         *string    `json:"task_id,omitempty"`
+	TaskID         *int64     `json:"task_id,omitempty"`
 	Session        string     `json:"session"`
 	Seq            int64      `json:"seq"`
 	Items          []Activity `json:"-"`
@@ -36,8 +35,8 @@ func (d *DB) GetInterceptExecution(id int64) (*InterceptExecution, error) {
 		scope = *approval.ConversationID
 		query = `SELECT id, NULL::bigint, COALESCE(worker,''), kind, COALESCE(tool,''), tool_use_id, is_error, COALESCE(summary,''), created_at, NULL::integer FROM conversation_activities WHERE conversation_id=$1`
 	} else if approval.TaskID != nil {
-		taskID, parseErr := strconv.ParseInt(*approval.TaskID, 10, 64)
-		if parseErr != nil || taskID <= 0 {
+		taskID := *approval.TaskID
+		if taskID <= 0 {
 			return nil, ErrInterceptExecutionUnavailable
 		}
 		var exists bool

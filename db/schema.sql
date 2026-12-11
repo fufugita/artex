@@ -1096,7 +1096,12 @@ CREATE TABLE IF NOT EXISTS intercept_pending (
     id              BIGSERIAL PRIMARY KEY,
     rule_id         BIGINT REFERENCES intercept_rules(id) ON DELETE SET NULL,
     conversation_id BIGINT REFERENCES conversations(id) ON DELETE CASCADE,
-    task_id         TEXT,
+    -- BIGINT with a cascading FK, matching every other task-scoped table.
+    -- This was TEXT with no FK: comparisons against tasks.id needed implicit
+    -- casts (text = integer is an error), deleted tasks left their gate rows
+    -- behind, and the per-task lookup had no index. Migration 0007 converts
+    -- existing databases.
+    task_id         BIGINT REFERENCES tasks(id) ON DELETE SET NULL,
     agent_name      TEXT NOT NULL DEFAULT '',
     tool_name       TEXT NOT NULL,
     tool_input      JSONB NOT NULL DEFAULT '{}',
@@ -1131,7 +1136,7 @@ ALTER TABLE intercept_pending ADD COLUMN IF NOT EXISTS decided_by TEXT NOT NULL 
 -- scope (task or conversation) and target: concurrent calls to one host share one row.
 ALTER TABLE intercept_pending ADD COLUMN IF NOT EXISTS target_key TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_intercept_pending_target
-    ON intercept_pending (COALESCE(task_id,''), COALESCE(conversation_id,0), target_key)
+    ON intercept_pending (COALESCE(task_id,0), COALESCE(conversation_id,0), target_key)
     WHERE status = 'pending' AND target_key IS NOT NULL;
 
 -- Target pins: host + port approved by a human for one task or one conversation, with the

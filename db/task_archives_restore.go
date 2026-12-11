@@ -64,7 +64,9 @@ WHERE relation.source_task_id=$1 LIMIT 1`, taskID).Scan(&dependent)
 	if _, err := tx.Exec(`LOCK TABLE assets, exploration_anchors IN SHARE ROW EXCLUSIVE MODE`); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(`DELETE FROM intercept_pending WHERE COALESCE(task_id,'')=$1`, strconv.FormatInt(taskID, 10)); err != nil {
+	// intercept_pending.task_id is BIGINT (migration 0007); the two tables below
+	// still store it as TEXT, which is why they keep the string form.
+	if _, err := tx.Exec(`DELETE FROM intercept_pending WHERE COALESCE(task_id,0)=$1`, taskID); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(`DELETE FROM llm_records WHERE COALESCE(task_id,'')=$1`, strconv.FormatInt(taskID, 10)); err != nil {
