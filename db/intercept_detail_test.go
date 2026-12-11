@@ -2,6 +2,7 @@ package db
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -13,10 +14,11 @@ func TestInterceptDetails(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	taskID := mkTestTask(t, d, "approval-detail-test")
 	t.Cleanup(func() { _ = d.Close() })
 	create := func(t *testing.T, audit *InterceptAudit) int64 {
 		t.Helper()
-		id, err := d.CreateInterceptPending(0, 0, "approval-detail-test", "test", "Write", []byte(`{"path":"report.md"}`), "[Model] Please confirm", audit)
+		id, err := d.CreateInterceptPending(0, 0, strconv.FormatInt(taskID, 10), "test", "Write", []byte(`{"path":"report.md"}`), "[Model] Please confirm", audit)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -30,7 +32,7 @@ func TestInterceptDetails(t *testing.T) {
 			t.Fatalf("legacy: %+v %v", got, err)
 		}
 		create(t, &InterceptAudit{UserMessage: "snapshot-only-marker", InitialAction: "ask"})
-		items, err := d.ListTaskIntercepts("approval-detail-test")
+		items, err := d.ListTaskIntercepts(strconv.FormatInt(taskID, 10))
 		if err != nil {
 			t.Fatal(err)
 		}

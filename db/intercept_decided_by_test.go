@@ -2,6 +2,7 @@ package db
 
 import (
 	"slices"
+	"strconv"
 	"testing"
 )
 
@@ -22,8 +23,8 @@ func TestInterceptDecidedBy(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = d.Close() })
-	scope := "approval-decided-by"
-	t.Cleanup(func() { _, _ = d.Exec(`DELETE FROM intercept_pending WHERE task_id=$1`, scope) })
+	taskID := mkTestTask(t, d, "approval-decided-by")
+	scope := strconv.FormatInt(taskID, 10)
 	rule, err := d.CreateInterceptRule("decided-by fixture", "tool_name", "string", "Bash", "deny", "fixture", 1, false, false, 0, "deny")
 	if err != nil {
 		t.Fatal(err)

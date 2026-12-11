@@ -48,7 +48,7 @@ func TestInterceptDecidedByHTTP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	scope := "approval-http-decided-by"
+	scope := mkGateTask(t, d, "approval-http-decided-by")
 	t.Cleanup(func() { _, _ = d.Exec(`DELETE FROM intercept_pending WHERE task_id=$1`, scope) })
 	rule, err := d.CreateInterceptRule("decided-by http fixture", "tool_name", "string", "Bash", "deny", "fixture", 1, false, false, 0, "deny")
 	if err != nil {

@@ -2217,6 +2217,42 @@ func (s *Server) findings(w http.ResponseWriter, r *http.Request) {
 	}
 	t := s.m.ResolveTask(taskParam)
 	if t == nil {
+		// task may name several runs ("18,19"): the engagement view loads one
+		// engagement's findings in one request. ResolveTask only understands a
+		// single id, so a comma list used to resolve to nothing and the endpoint
+		// answered an empty array — indistinguishable from "no findings". The
+		// console worked around it by issuing one request per run; collecting
+		// here removes that N+1 without changing the single-task shape.
+		if ids := strings.Split(taskParam, ","); len(ids) > 1 {
+			out := make([]FindingDTO, 0)
+			for _, id := range ids {
+				id = strings.TrimSpace(id)
+				if id == "" {
+					continue
+				}
+				run := s.m.ResolveTask(id)
+				if run == nil {
+					continue
+				}
+				nodes, listErr := run.Store.ListByKind(db.KindFinding, 200)
+				if listErr != nil {
+					writeErr(w, 500, listErr.Error())
+					return
+				}
+				runID, _ := strconv.ParseInt(run.ID, 10, 64)
+				runMeta, metaErr := s.m.pg.FindingMetaByNodeID(runID)
+				if metaErr != nil {
+					log.Printf("[findings] task=%s meta: %v", run.ID, metaErr)
+				}
+				var runAssetIDs []int64
+				for _, m := range runMeta {
+					runAssetIDs = append(runAssetIDs, m.AssetIDs...)
+				}
+				out = append(out, findingDTOsForTask(run, nodes, runMeta, s.resolveAssetIDs(runAssetIDs))...)
+			}
+			writeJSON(w, 200, out)
+			return
+		}
 		writeJSON(w, 200, []any{})
 		return
 	}

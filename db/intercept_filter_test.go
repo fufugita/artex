@@ -2,6 +2,7 @@ package db
 
 import (
 	"slices"
+	"strconv"
 	"testing"
 )
 
@@ -11,8 +12,12 @@ func TestInterceptApprovalFilters(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = d.Close() })
-	scope := "approval-filter-" + t.Name()
-	t.Cleanup(func() { _, _ = d.Exec(`DELETE FROM intercept_pending WHERE task_id IN ($1,$2)`, scope, scope+"-other") })
+	// intercept_pending.task_id is BIGINT with a cascading FK to tasks
+	// (migration 0007), so the fixture needs real task rows rather than the
+	// synthetic string ids the TEXT column used to accept.
+	taskA := mkTestTask(t, d, "approval-filter-"+t.Name())
+	taskB := mkTestTask(t, d, "approval-filter-other-"+t.Name())
+	t.Cleanup(func() { _, _ = d.Exec(`DELETE FROM intercept_pending WHERE task_id IN ($1,$2)`, taskA, taskB) })
 	rule, err := d.CreateInterceptRule("filter fixture", "tool_name", "string", "Bash", "deny", "fixture", 1, true, false, 0, "deny")
 	if err != nil {
 		t.Fatal(err)
@@ -24,9 +29,9 @@ func TestInterceptApprovalFilters(t *testing.T) {
 		t.Fatal(err)
 	}
 	expected := []int64{}
-	for _, task := range []string{scope, scope + "-other"} {
+	for _, task := range []string{strconv.FormatInt(taskA, 10), strconv.FormatInt(taskB, 10)} {
 		copies := 3
-		if task != scope {
+		if task != strconv.FormatInt(taskA, 10) {
 			copies = 1
 		}
 		for _, status := range []string{"pending", "allowed", "denied", "timeout"} {
@@ -50,14 +55,14 @@ func TestInterceptApprovalFilters(t *testing.T) {
 							t.Fatal(err)
 						}
 					}
-					if task == scope && status == "denied" && source == "model" {
+					if task == strconv.FormatInt(taskA, 10) && status == "denied" && source == "model" {
 						expected = append(expected, id)
 					}
 				}
 			}
 		}
 	}
-	if _, err := d.Exec(`UPDATE intercept_pending SET created_at='2099-01-01' WHERE task_id IN ($1,$2)`, scope, scope+"-other"); err != nil {
+	if _, err := d.Exec(`UPDATE intercept_pending SET created_at='2099-01-01' WHERE task_id IN ($1,$2)`, taskA, taskB); err != nil {
 		t.Fatal(err)
 	}
 	cases := []struct {
@@ -83,12 +88,12 @@ func TestInterceptApprovalFilters(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			rows, total, err := d.ListTaskInterceptsPage(scope, 1, 100, tc.filter)
+			rows, total, err := d.ListTaskInterceptsPage(strconv.FormatInt(taskA, 10), 1, 100, tc.filter)
 			if err != nil || total != tc.want || len(rows) != tc.want {
 				t.Fatalf("count=%d rows=%d err=%v", total, len(rows), err)
 			}
 			for _, r := range rows {
-				if r.TaskID == nil || *r.TaskID != scope || tc.filter.Status != "" && r.Status != tc.filter.Status || tc.filter.DecisionSource != "" && r.DecisionSource != tc.filter.DecisionSource {
+				if r.TaskID == nil || *r.TaskID != taskA || tc.filter.Status != "" && r.Status != tc.filter.Status || tc.filter.DecisionSource != "" && r.DecisionSource != tc.filter.DecisionSource {
 					t.Fatalf("nonmatching row: %+v", r)
 				}
 			}
@@ -97,7 +102,7 @@ func TestInterceptApprovalFilters(t *testing.T) {
 	slices.Reverse(expected)
 	var seen []int64
 	for page := 1; page <= 2; page++ {
-		rows, total, err := d.ListTaskInterceptsPage(scope, page, 2, filter)
+		rows, total, err := d.ListTaskInterceptsPage(strconv.FormatInt(taskA, 10), page, 2, filter)
 		if err != nil || total != 3 {
 			t.Fatalf("page %d total=%d err=%v", page, total, err)
 		}
@@ -108,7 +113,7 @@ func TestInterceptApprovalFilters(t *testing.T) {
 	if !slices.Equal(seen, expected) {
 		t.Fatalf("unstable combined-filter pagination: got %v want %v", seen, expected)
 	}
-	rows, total, err := d.ListTaskInterceptsPage(scope, 3, 2, filter)
+	rows, total, err := d.ListTaskInterceptsPage(strconv.FormatInt(taskA, 10), 3, 2, filter)
 	if err != nil || len(rows) != 0 || total != 3 {
 		t.Fatalf("empty page count=%d rows=%d err=%v", total, len(rows), err)
 	}
@@ -117,19 +122,19 @@ func TestInterceptApprovalFilters(t *testing.T) {
 		t.Fatalf("global filter count=%d want=%d err=%v", total, baseline+4, err)
 	}
 	// Values must remain SQL parameters even for direct store callers.
-	rows, total, err = d.ListTaskInterceptsPage(scope, 1, 20, InterceptApprovalFilter{Status: "denied' OR 1=1 --"})
+	rows, total, err = d.ListTaskInterceptsPage(strconv.FormatInt(taskA, 10), 1, 20, InterceptApprovalFilter{Status: "denied' OR 1=1 --"})
 	if err != nil || total != 0 || len(rows) != 0 {
 		t.Fatalf("invalid value escaped filter: %d %v", total, err)
 	}
 	// A rule's persisted source survives deletion of its associated rule.
-	_, err = d.Exec(`UPDATE intercept_pending SET decision_source='rule' WHERE task_id=$1 AND rule_id=$2`, scope, rule.ID)
+	_, err = d.Exec(`UPDATE intercept_pending SET decision_source='rule' WHERE task_id=$1 AND rule_id=$2`, taskA, rule.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err = d.DeleteInterceptRule(rule.ID); err != nil {
 		t.Fatal(err)
 	}
-	rows, total, err = d.ListTaskInterceptsPage(scope, 1, 100, InterceptApprovalFilter{DecisionSource: "rule"})
+	rows, total, err = d.ListTaskInterceptsPage(strconv.FormatInt(taskA, 10), 1, 100, InterceptApprovalFilter{DecisionSource: "rule"})
 	if err != nil || total != 12 {
 		t.Fatalf("deleted-rule source count=%d err=%v", total, err)
 	}

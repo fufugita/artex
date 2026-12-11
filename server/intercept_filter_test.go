@@ -27,8 +27,8 @@ func TestInterceptFilterHTTP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	scope := "approval-http-filter"
-	t.Cleanup(func() { _, _ = d.Exec(`DELETE FROM intercept_pending WHERE task_id IN ($1,$2)`, scope, scope+"-other") })
+	scope := mkGateTask(t, d, "approval-http-filter")
+	other := mkGateTask(t, d, "approval-http-filter-other")
 	_, baseline, err := d.ListAllInterceptsPage(1, 20, db.InterceptApprovalFilter{Status: "denied", DecisionSource: "model"})
 	if err != nil {
 		t.Fatal(err)
@@ -38,7 +38,7 @@ func TestInterceptFilterHTTP(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := d.CreateDecidedIntercept(0, 0, scope+"-other", "test", "Bash", []byte(`{}`), "denied", "[model] fixture"); err != nil {
+	if _, err := d.CreateDecidedIntercept(0, 0, other, "test", "Bash", []byte(`{}`), "denied", "[model] fixture"); err != nil {
 		t.Fatal(err)
 	}
 	do := func(path string, auth bool) *httptest.ResponseRecorder {

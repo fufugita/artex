@@ -110,7 +110,17 @@ func newHookReachFixture(t *testing.T) hookReachFixture {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _, _ = d.Exec(`DELETE FROM explorations WHERE id=$1`, expID) })
-	f := hookReachFixture{expID: expID, taskID: fmt.Sprint(expID), ts: d.Exploration(expID), workDir: t.TempDir()}
+	// The target gate records its requests against a real task: since migration
+	// 0007 intercept_pending.task_id is a BIGINT with a foreign key, so an
+	// exploration id used as a stand-in task id is refused (it did pass while
+	// the column was TEXT and unchecked).
+	var taskID int64
+	if err := d.QueryRow(`INSERT INTO tasks(name, description, goal, exploration_id) VALUES ($1,$1,$1,$2) RETURNING id`,
+		"hook reach probe", expID).Scan(&taskID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = d.Exec(`DELETE FROM tasks WHERE id=$1`, taskID) })
+	f := hookReachFixture{expID: expID, taskID: fmt.Sprint(taskID), ts: d.Exploration(expID), workDir: t.TempDir()}
 	f.marker = filepath.Join(f.workDir, "tool-ran")
 	input, _ := json.Marshal(map[string]string{"command": "touch " + f.marker})
 	f.bash = string(input)

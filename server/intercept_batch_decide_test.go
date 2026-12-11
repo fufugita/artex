@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/intercept"
@@ -31,9 +30,15 @@ func TestInterceptBatchDecideHTTP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	scope := "approval-http-batch-decide"
-	// A target request needs a numeric task scope; no foreign key ties it to tasks.
-	targetTask := 900000000 + time.Now().UnixNano()%1000000
+	scope := mkGateTask(t, d, "approval-http-batch-decide")
+	// A target request needs a real task scope: intercept_pending.task_id has
+	// carried a foreign key to tasks since migration 0007, so a fabricated
+	// numeric id is refused.
+	otherTask := mkGateTask(t, d, "approval-http-batch-target")
+	targetTask, err := strconv.ParseInt(otherTask, 10, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
 	t.Cleanup(func() {
 		_, _ = d.Exec(`DELETE FROM intercept_pending WHERE task_id=$1 OR task_id=$2`, scope, strconv.FormatInt(targetTask, 10))
 	})

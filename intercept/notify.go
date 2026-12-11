@@ -18,11 +18,16 @@ import (
 // bridgeURL is the naevis serve bridge. Overridable for tests.
 var bridgeURL = defaultBridgeURL()
 
+// defaultBridgeURL is the naevis serve bridge. Port 9877 rather than the CLI's
+// 9876 default: Burp Suite's MCP bridge binds 9876 on any host that runs it, and
+// a gate event posted there is accepted by Burp instead of reaching the ledger.
+// Set NAEVIS_BRIDGE_URL when the bridge runs on another host (e.g. the console
+// container reaching hanu's bridge over the tailnet).
 func defaultBridgeURL() string {
 	if v := os.Getenv("NAEVIS_BRIDGE_URL"); v != "" {
 		return v
 	}
-	return "http://127.0.0.1:9876"
+	return "http://127.0.0.1:9877"
 }
 
 // NotifyApproval posts one approval-gate event to the engagement trail. Safe

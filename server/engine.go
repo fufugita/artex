@@ -143,6 +143,18 @@ type Engine struct {
 
 	plannerRound sync.Map // taskID -> int, planner round counter (for UI round separators)
 
+	// plannerBeat records the wall-clock of the last planner round START per
+	// task. It exists so a wedged planner is detectable: plannerLoop only exits
+	// on ctx.Done, so a round that blocks forever (a tool call or gate wait that
+	// ignores cancellation) leaves the loop alive but silent while the task still
+	// reports "running". Field evidence: task 18 emitted no round for 3h13m with
+	// open goals and terminal intents, on the same engine where a sibling task
+	// planned every ten minutes; a container restart cleared it, so the bad state
+	// is in-process. watchdogPlanners re-arms a loop that goes this quiet.
+	plannerBeat sync.Map // taskID -> int64 unix seconds, last round start
+	// stallGraceOverride replaces plannerStallGrace when non-zero (tests only).
+	stallGraceOverride time.Duration
+
 	// Task-level timeout (see docs/task-timeout-and-settle-design.md):
 	settling     sync.Map // taskID -> bool, the task has entered the settlement sequence (stop dispatching/claiming intents)
 	deadline     sync.Map // taskID -> int64 unix, absolute deadline (stamped on first run; 0/missing = no limit)
@@ -346,6 +358,7 @@ func (e *Engine) StopTask(taskID string) {
 	e.paused.Delete(taskID)
 	e.dropCnt.Delete(taskID)
 	e.plannerRound.Delete(taskID)
+	e.plannerBeat.Delete(taskID) // stall watchdog state dies with the task
 	e.settling.Delete(taskID)
 	e.deadline.Delete(taskID)
 	e.stamped.Delete(taskID)
@@ -843,7 +856,7 @@ func (e *Engine) Run(ctx context.Context, t *Task) {
 		return
 	}
 	e.touch(t.ID)
-	runTaskRoutine(rt, func(loopCtx context.Context) { e.plannerLoop(loopCtx, t) })
+	runTaskRoutine(rt, func(loopCtx context.Context) { e.plannerSupervisor(loopCtx, t) })
 	runTaskRoutine(rt, func(loopCtx context.Context) { e.claimSweepLoop(loopCtx, t) })
 	for i := 0; i < workers; i++ {
 		name := fmt.Sprintf("work#%d", i+1)
@@ -908,6 +921,121 @@ func (e *Engine) plannerGateContext(ctx context.Context, t *Task, wait time.Dura
 	}
 	ctx = intercept.WithTaskContext(ctx, t.ID, "planner", emit)
 	return intercept.WithTargetScope(ctx, t.targetScope(wait))
+}
+
+// plannerStallGrace is how long a planner round may run before the supervisor
+// treats the loop as wedged. A round is one Plan() call: the LLM plus its tool
+// calls, bounded by the provider timeout and the target-gate wait
+// (intercept.DefaultTargetWaitBound, 5m). Ten minutes leaves room for a slow
+// model plus one gated call and still notices a genuine hang inside a single
+// heartbeat interval.
+const plannerStallGrace = 10 * time.Minute
+
+// plannerStallDrainGrace bounds how long the supervisor waits for a cancelled
+// incarnation to return before abandoning it. A round that ignores cancellation
+// is the reason the supervisor exists, so this wait must itself be bounded or a
+// hung round simply relocates the hang. Generous enough for a normal unwind
+// (deferred persistence, a last write-back) and short enough that recovery is
+// not noticeably delayed.
+const plannerStallDrainGrace = 30 * time.Second
+
+// stallGrace, when non-zero, overrides plannerStallGrace (tests only: the real
+// grace is ten minutes, far too long to wait in a unit test).
+func (e *Engine) stallGrace() time.Duration {
+	if e.stallGraceOverride > 0 {
+		return e.stallGraceOverride
+	}
+	return plannerStallGrace
+}
+
+// plannerSupervisor runs plannerLoop and restarts it if a round hangs.
+//
+// plannerLoop only ever returns on ctx.Done, so a round that blocks inside
+// Plan() — a tool call or approval wait that ignores cancellation — leaves a
+// live goroutine that never plans again, while the task keeps reporting
+// "running". Nothing surfaces: no error, no terminal status, no heartbeat line.
+// (Observed in the field: a task emitted no round for over three hours with open
+// goals and terminal intents, on the same engine where a sibling planned every
+// ten minutes; only a process restart cleared it.)
+//
+// The supervisor watches plannerBeat, which every round start stamps, and on a
+// stall cancels that incarnation and starts a fresh one. Recovery is safe
+// because a planner round holds no durable state that a restart would corrupt:
+// intents are written to the store as they are submitted, and an intent whose
+// tool call was interrupted is left running until the claim sweep returns it.
+func (e *Engine) plannerSupervisor(ctx context.Context, t *Task) {
+	e.plannerSupervisorWith(ctx, t, t.ID, func(loopCtx context.Context, task *Task) {
+		e.plannerLoop(loopCtx, task)
+	})
+}
+
+// plannerSupervisorWith is plannerSupervisor with the loop injected, so the
+// stall-and-replace behaviour can be tested without a database or a model.
+func (e *Engine) plannerSupervisorWith(ctx context.Context, t *Task, taskID string, loop func(context.Context, *Task)) {
+	for ctx.Err() == nil {
+		loopCtx, cancel := context.WithCancel(ctx)
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			loop(loopCtx, t)
+		}()
+
+		grace := e.stallGrace()
+		ticker := time.NewTicker(grace / 2)
+		wedged := false
+	watch:
+		for {
+			select {
+			case <-ctx.Done():
+				cancel()
+				<-done
+				ticker.Stop()
+				return
+			case <-done:
+				break watch
+			case <-ticker.C:
+				last, ok := e.plannerBeat.Load(taskID)
+				if !ok {
+					continue
+				}
+				if since := time.Since(time.Unix(last.(int64), 0)); since > grace {
+					log.Printf("[planner] task %s stalled in round for %s — restarting its planner loop", taskID, since.Round(time.Second))
+					if t != nil {
+						e.emitActivity(t, db.Activity{Worker: "system", Kind: "planner_stall",
+							IsError: true,
+							Summary: fmt.Sprintf("planner round ran %s without finishing; the loop was restarted", since.Round(time.Second))})
+					}
+					wedged = true
+					break watch
+				}
+			}
+		}
+		ticker.Stop()
+		cancel()
+		// Wait for the incarnation to unwind, but not forever. The whole premise
+		// of this watchdog is a round that IGNORES cancellation — a tool call or
+		// approval wait that never returns. Waiting on `done` without a bound
+		// would move the hang from the planner loop into the supervisor, and the
+		// task would stay silent exactly as before. The abandoned goroutine is
+		// left behind deliberately: it holds no durable state, and a leaked
+		// goroutine is strictly better than a dead task.
+		select {
+		case <-done:
+		case <-time.After(plannerStallDrainGrace):
+			log.Printf("[planner] task %s: the stalled round did not unwind within %s — abandoning it and starting a fresh loop", taskID, plannerStallDrainGrace)
+		}
+		if !wedged {
+			// The loop returned on its own (ctx ended, or a clean stop).
+			return
+		}
+		// Clear the stale beat so the new incarnation is not judged against the
+		// dead round's timestamp, then go round again and start a fresh loop.
+		e.plannerBeat.Delete(taskID)
+		// The replacement needs no explicit wake: plannerLoop arms its heartbeat
+		// timer at entry, so a fresh incarnation plans within one interval even if
+		// no graph change arrives. The stalled round's work is lost, and the task's
+		// goals are still open — that is why an immediate restart matters.
+	}
 }
 
 func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
@@ -997,6 +1125,9 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 			return
 		}
 		log.Printf("[planner] task %s planning… (trigger: %s)", t.ID, src)
+		// Mark the round start so the stall watchdog can tell "idle between
+		// rounds" (normal) from "a round started and never came back" (wedged).
+		e.plannerBeat.Store(t.ID, time.Now().Unix())
 		// round marker: each Plan() is one planner round; emit a boundary so the
 		// UI can separate rounds in the transcript (kind='round').
 		e.emitActivity(t, db.Activity{Worker: "planner", Kind: "round",

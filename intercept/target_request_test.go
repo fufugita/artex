@@ -140,7 +140,7 @@ func eventually(t *testing.T, what string, cond func() bool) {
 func openRows(t *testing.T, d *db.DB, scope TargetScope) []int64 {
 	t.Helper()
 	rows, err := d.Query(`SELECT id FROM intercept_pending
-WHERE COALESCE(task_id,'')=$1 AND COALESCE(conversation_id,0)=$2 AND status='pending' AND target_key IS NOT NULL ORDER BY id`,
+WHERE COALESCE(task_id,0)=COALESCE(NULLIF($1,'')::bigint,0) AND COALESCE(conversation_id,0)=$2 AND status='pending' AND target_key IS NOT NULL ORDER BY id`,
 		scope.TaskID, scope.ConversationID)
 	if err != nil {
 		t.Fatal(err)
@@ -161,7 +161,7 @@ func allRows(t *testing.T, d *db.DB, scope TargetScope) int {
 	t.Helper()
 	var n int
 	if err := d.QueryRow(`SELECT count(*) FROM intercept_pending
-WHERE COALESCE(task_id,'')=$1 AND COALESCE(conversation_id,0)=$2 AND target_key IS NOT NULL`, scope.TaskID, scope.ConversationID).Scan(&n); err != nil {
+WHERE COALESCE(task_id,0)=COALESCE(NULLIF($1,'')::bigint,0) AND COALESCE(conversation_id,0)=$2 AND target_key IS NOT NULL`, scope.TaskID, scope.ConversationID).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n

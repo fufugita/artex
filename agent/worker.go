@@ -391,16 +391,33 @@ func renderWorkerGraphOverview(data map[string]any, env dataEnvelope) string {
 // writeIntentAutoScope records the intent's target assets as auto scope when
 // coverage is on. coverageEnabled is fail-open: a failed flag read is true, so
 // an outage still writes, including when the stored flag is off.
-func writeIntentAutoScope(as *db.AssetStore, taskID int64, assets []*db.Asset, coverageEnabled bool) {
+//
+// A failed write is NOT swallowed: the scope it would have granted is missing
+// from the gate's view, so the worker's next call to that host is blocked for
+// a reason nothing else records. The error is returned and surfaced as
+// activity by the caller, which is the only place a blocked-then-unblocked
+// sequence can be explained after the fact.
+func writeIntentAutoScope(as *db.AssetStore, taskID int64, assets []*db.Asset, coverageEnabled bool) []string {
 	if as == nil || !coverageEnabled {
-		return
+		return nil
 	}
+	var failures []string
 	for _, a := range assets {
 		if a == nil {
 			continue
 		}
-		_ = as.AddAutoScope(taskID, a.Type, a.Domain, a.URL, a.IP)
+		if err := as.AddAutoScope(taskID, a.Type, a.Domain, a.URL, a.IP); err != nil {
+			host := a.Domain
+			if host == "" {
+				host = a.URL
+			}
+			if host == "" {
+				host = a.IP
+			}
+			failures = append(failures, host+": "+err.Error())
+		}
 	}
+	return failures
 }
 
 // Execute runs one intent. hooks (the per-task Guard) gates every tool call; may
@@ -491,7 +508,18 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 				// When the asset-coverage feature is off, the test scope (denominator) is no
 				// longer accumulated. A failed flag read is treated as on, so an outage
 				// still writes, including for a task whose stored flag is off.
-				writeIntentAutoScope(as, taskID, assets, coverageEnabled)
+				// A failed grant is surfaced, not dropped: the host it covered is
+				// now absent from the gate's view, and a later block on it would
+				// otherwise have no recorded cause.
+				if failures := writeIntentAutoScope(as, taskID, assets, coverageEnabled); len(failures) > 0 && emit != nil {
+					emit(db.Activity{
+						Worker:  "system",
+						Kind:    "auto_scope_failed",
+						IsError: true,
+						Summary: "auto scope not granted for " + strconv.Itoa(len(failures)) + " asset(s); the gate may block them",
+						Detail:  strings.Join(failures, "\n"),
+					})
+				}
 			}
 		}
 	}

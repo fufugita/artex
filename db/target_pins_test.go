@@ -89,13 +89,10 @@ func approveTarget(t *testing.T, d *DB, scope TargetScopeRef, host string, port 
 func pendingTargetRows(t *testing.T, d *DB, scope TargetScopeRef) int {
 	t.Helper()
 	var n int
-	task := ""
-	if scope.TaskID > 0 {
-		task = strconv.FormatInt(scope.TaskID, 10)
-	}
+	// task_id is BIGINT since migration 0007: compare numerically, not as text.
 	if err := d.QueryRow(`SELECT count(*) FROM intercept_pending
-WHERE COALESCE(task_id,'')=$1 AND COALESCE(conversation_id,0)=$2 AND status='pending' AND target_key IS NOT NULL`,
-		task, scope.ConversationID).Scan(&n); err != nil {
+WHERE COALESCE(task_id,0)=$1 AND COALESCE(conversation_id,0)=$2 AND status='pending' AND target_key IS NOT NULL`,
+		scope.TaskID, scope.ConversationID).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n

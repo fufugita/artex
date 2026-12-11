@@ -31,9 +31,17 @@ func TestWorkerReviewContextAcrossToolCalls(t *testing.T) {
 		t.Fatal(err)
 	}
 	ts := d.Exploration(expID)
-	taskID := fmt.Sprint(expID)
+	// Gate rows reference a real task: intercept_pending.task_id is a BIGINT
+	// with a foreign key since migration 0007.
+	var taskNum int64
+	if err := d.QueryRow(`INSERT INTO tasks(name, description, goal, exploration_id) VALUES ($1,$1,$1,$2) RETURNING id`,
+		"review context probe", expID).Scan(&taskNum); err != nil {
+		t.Fatal(err)
+	}
+	taskID := fmt.Sprint(taskNum)
 	t.Cleanup(func() {
 		_, _ = d.Exec(`DELETE FROM intercept_pending WHERE task_id=$1`, taskID)
+		_, _ = d.Exec(`DELETE FROM tasks WHERE id=$1`, taskNum)
 		_, _ = d.Exec(`DELETE FROM explorations WHERE id=$1`, expID)
 	})
 	ic := intercept.New(d)
