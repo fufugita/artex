@@ -58,20 +58,26 @@ function matches(pin: RunPin, filter: PinFilter): boolean {
 /**
  * Targets: the hosts the target gate lets this engagement's runs reach. A manual scope row of a run authorizes the
  * hosts it covers, so the gate pins them itself (decided_by "scope"); any other host waits for a human approval.
- * Built on GET /api/tasks/{id}/target-pins, one call per run.
+ * Built on GET /api/target-pins?task_id=… (one call for all runs; one call per run on a backend without it).
+ * `refreshKey`: a change reloads the pins at once (the view bumps it after a gate decision, which pins the host).
  */
 export function TargetsPanel({
   engagement,
   onSummary,
+  refreshKey = 0,
 }: {
   engagement: Engagement;
   onSummary?: (summary: TargetSummary) => void;
+  refreshKey?: number;
 }) {
   const runs = engagement.tasks;
   const runKey = runs.map((t) => t.id).join(",");
   const runById = new Map(runs.map((t) => [String(t.id), t]));
   const { pins, rows: allRows, exempt, loaded, reload } = useTargetPins(runKey);
   const rows = React.useMemo(() => uniqueRows(allRows), [allRows]);
+  React.useEffect(() => {
+    if (refreshKey > 0) void reload();
+  }, [refreshKey, reload]);
 
   const active = pins.filter((p) => p.status === "active");
   const byScope = active.filter((p) => p.decided_by === SCOPE_DECIDED).length;

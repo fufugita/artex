@@ -373,7 +373,7 @@ function FindingDetailInner() {
                       setPushing(true);
                       try {
                         const r = await fetch(
-                          `${process.env.NEXT_PUBLIC_NAEVIS_BRIDGE || "http://127.0.0.1:9876"}/finding`,
+                          `${process.env.NEXT_PUBLIC_NAEVIS_BRIDGE || "http://127.0.0.1:9877"}/finding`,
                           {
                             method: "POST",
                             headers: { "content-type": "application/json" },

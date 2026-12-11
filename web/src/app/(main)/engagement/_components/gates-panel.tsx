@@ -17,10 +17,13 @@ import type { InterceptPending } from "@/lib/types";
 export function GatesPanel({
   taskIds,
   onCount,
+  onDecided,
   hideWhenEmpty = false,
 }: {
   taskIds?: readonly string[];
   onCount?: (count: number) => void;
+  // after a decision went through (an approval pins the host: the view reloads its pins)
+  onDecided?: (decision: "allowed" | "denied") => void;
   hideWhenEmpty?: boolean;
 } = {}) {
   const era = useConsoleEra();
@@ -37,15 +40,16 @@ export function GatesPanel({
   const [loaded, setLoaded] = React.useState(false);
   const [busy, setBusy] = React.useState<number | null>(null);
 
+  // with runs: the backend filters (task_id=a,b,c); the client filter above stays for a backend that does not
   const refresh = React.useCallback(() => {
     api
-      .interceptPending()
+      .interceptPending(scope ? scope.split(",") : undefined)
       .then((r) => {
         setAll(r);
         setLoaded(true);
       })
       .catch(() => setLoaded(true));
-  }, []);
+  }, [scope]);
 
   React.useEffect(() => {
     refresh();
@@ -59,6 +63,7 @@ export function GatesPanel({
       await api.interceptDecide(id, decision);
       toast.success(decision === "allowed" ? "Approved" : "Denied");
       refresh();
+      onDecided?.(decision);
     } catch (e) {
       toast.error(`Decision failed: ${(e as Error).message}`);
     } finally {

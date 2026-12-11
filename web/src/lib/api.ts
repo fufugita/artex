@@ -473,6 +473,11 @@ export const api = {
   // Hosts the target gate pinned for this task, in every state, newest first.
   taskTargetPins: (id: string) =>
     get<{ pins: TargetPin[] | null }>(`/tasks/${id}/target-pins`).then((r) => arr(r.pins)),
+  // The pins of several runs in one call (task_id=1,2,3), newest first.
+  targetPins: (taskIds: readonly string[]) =>
+    get<{ pins: TargetPin[] | null }>(`/target-pins?task_id=${taskIds.map(encodeURIComponent).join(",")}`).then((r) =>
+      arr(r.pins),
+    ),
   // Hosts the target gate never asks about: the stored list (with its digest for PUT) and the derived ones.
   targetGateExemptions: () =>
     get<{ exemptions: TargetExemption[] | null; digest: string; derived: TargetExemption[] | null }>(
@@ -1306,7 +1311,13 @@ export const api = {
     post<{ ok: boolean; enabled: boolean }>(`/asset-intercept/rules/${id}/toggle`, { enabled }),
 
   // ---- intercept pending (ask) ----
-  interceptPending: () => get<{ pending: InterceptPending[] }>("/intercept/pending").then((r) => arr(r.pending)),
+  // With taskIds: only the pending gates of those runs (task_id=a,b,c); without: every pending gate.
+  interceptPending: (taskIds?: readonly string[]) =>
+    get<{ pending: InterceptPending[] }>(
+      taskIds?.length
+        ? `/intercept/pending?task_id=${taskIds.map(encodeURIComponent).join(",")}`
+        : "/intercept/pending",
+    ).then((r) => arr(r.pending)),
   interceptGetOne: (id: number) => get<InterceptPending>(`/intercept/pending/${id}`),
   interceptDecide: (id: number, decision: "allowed" | "denied") =>
     post<{ ok: boolean }>(`/intercept/pending/${id}/decide`, { decision }),

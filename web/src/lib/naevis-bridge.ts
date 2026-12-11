@@ -2,7 +2,12 @@ import type { Finding } from "@/lib/types";
 
 // The `naevis serve` bridge serves ONE engagement vault: the one it was started in. Its findings are the
 // operator's ledger; ARTEX findings reach it through POST /finding ("Push to naevis").
-export const NAEVIS_BRIDGE = process.env.NEXT_PUBLIC_NAEVIS_BRIDGE || "http://127.0.0.1:9876";
+//
+// Port 9877, not 9876: Burp Suite's MCP bridge binds 9876 on any host running it, and a console pointed
+// there talks to Burp's proxy tool list instead of the ledger (readLedger returns a parse error, and
+// POST /finding lands nowhere). 9877 is free of collisions in this fleet; override per host with
+// NEXT_PUBLIC_NAEVIS_BRIDGE when the bridge runs elsewhere (e.g. over the tailnet from nixos).
+export const NAEVIS_BRIDGE = process.env.NEXT_PUBLIC_NAEVIS_BRIDGE || "http://127.0.0.1:9877";
 
 export interface LedgerFinding {
   id: string;

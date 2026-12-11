@@ -44,7 +44,38 @@ import { type TargetSummary, TargetsPanel } from "./targets-panel";
 
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low"];
 const SEV_RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
-const FINDINGS_PER_RUN = 100;
+const FINDINGS_PAGE = 100; // the findings API's page cap
+const FINDINGS_MAX = 500; // pages read per refresh: at most 5
+
+// The findings of all of an engagement's runs: one list (task_id=1,2,3), page by page up to FINDINGS_MAX.
+// A finding from a run outside the list means the backend ignored the list (an older build answers with
+// every finding), so the view reads one page per run instead, as it did before.
+async function loadRunFindings(ids: readonly string[]): Promise<{ items: Finding[]; total: number }> {
+  if (ids.length === 0) return { items: [], total: 0 };
+  const want = new Set(ids);
+  try {
+    const items: Finding[] = [];
+    let total = 0;
+    for (let page = 1; page <= FINDINGS_MAX / FINDINGS_PAGE; page++) {
+      const r = await api.findingsPage({ page, pageSize: FINDINGS_PAGE, task: ids.join(","), sort: "severity" });
+      if (r.items.some((f) => !want.has(String(f.task_id ?? "")))) throw new Error("multi-run filter not applied");
+      total = r.total;
+      items.push(...r.items);
+      if (items.length >= total || r.items.length < FINDINGS_PAGE) break;
+    }
+    return { items, total };
+  } catch {
+    const pages = await Promise.all(
+      ids.map((task) =>
+        api.findingsPage({ page: 1, pageSize: FINDINGS_PAGE, task, sort: "severity" }).catch(() => null),
+      ),
+    );
+    return {
+      items: pages.flatMap((p) => p?.items ?? []),
+      total: pages.reduce((sum, p) => sum + (p?.total ?? 0), 0),
+    };
+  }
+}
 
 type LedgerFilter = "all" | "in" | "out" | "only";
 
@@ -201,16 +232,11 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
     let live = true;
     const ids = runKey ? runKey.split(",") : [];
     const load = async () => {
-      const pages = await Promise.all(
-        ids.map((task) =>
-          api.findingsPage({ page: 1, pageSize: FINDINGS_PER_RUN, task, sort: "severity" }).catch(() => null),
-        ),
-      );
+      const { items, total } = await loadRunFindings(ids);
       if (!live) return;
-      const items = pages.flatMap((p) => p?.items ?? []);
       items.sort((a, b) => (SEV_RANK[a.severity] ?? 9) - (SEV_RANK[b.severity] ?? 9) || tsUnix(b.ts) - tsUnix(a.ts));
       setFindings(items);
-      setFindingTotal(pages.reduce((sum, p) => sum + (p?.total ?? 0), 0));
+      setFindingTotal(total);
       setFindingsLoaded(true);
     };
     void load();
@@ -306,6 +332,9 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
   // ---- gates (GatesPanel polls; it reports the count for the KPI) and pins (TargetsPanel reports them)
   const [gateCount, setGateCount] = React.useState(0);
   const [pinned, setPinned] = React.useState<TargetSummary | null>(null);
+  // a gate decision on this view pins (or not) a host: the Targets panel reloads right away
+  const [pinsTick, setPinsTick] = React.useState(0);
+  const bumpPins = React.useCallback(() => setPinsTick((n) => n + 1), []);
 
   // ---- assets of the newest live run
   const primaryId = engagement.primary ? String(engagement.primary.id) : "";
@@ -464,7 +493,7 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
         </section>
       </div>
 
-      <GatesPanel taskIds={runIds} onCount={setGateCount} hideWhenEmpty />
+      <GatesPanel taskIds={runIds} onCount={setGateCount} onDecided={bumpPins} hideWhenEmpty />
 
       <section className="aec-panel nv-finds" aria-labelledby="nv-finds-h">
         <div className="aec-head">
@@ -738,7 +767,9 @@ function EngagementView({ engagement, era }: { engagement: Engagement; era: stri
         </section>
       </div>
 
-      {engagement.slug !== UNASSIGNED_ENGAGEMENT && <TargetsPanel engagement={engagement} onSummary={setPinned} />}
+      {engagement.slug !== UNASSIGNED_ENGAGEMENT && (
+        <TargetsPanel engagement={engagement} onSummary={setPinned} refreshKey={pinsTick} />
+      )}
 
       <AlertDialog open={confirmAll} onOpenChange={setConfirmAll}>
         <AlertDialogContent>

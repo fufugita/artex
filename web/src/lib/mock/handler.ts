@@ -588,7 +588,11 @@ function mockFilterFindings(q: URLSearchParams): (typeof mockFindings)[number][]
   if (status) list = list.filter((finding) => finding.status === status);
   if (vulnclass) list = list.filter((finding) => finding.vulnclass === vulnclass);
   if (taskID === "__unassigned__") list = list.filter((finding) => !finding.task_id);
-  else if (taskID) list = list.filter((finding) => finding.task_id === taskID);
+  else if (taskID) {
+    // one id or several ("a,b,c"), like the backend's multi-run filter
+    const ids = new Set(taskID.split(","));
+    list = list.filter((finding) => ids.has(String(finding.task_id ?? "")));
+  }
   return list;
 }
 
@@ -1734,6 +1738,12 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
     };
   }
 
+  // ── Target pins of several runs at once (task_id=a,b,c), newest first. The demo pins carry numeric task ids,
+  // unlike the demo runs, so the view's guard sees runs outside its list and reads the per-run route below. ──
+  if (path === "/target-pins" && m === "GET") {
+    const ids = (q.get("task_id") ?? "").split(",").filter(Boolean);
+    return { pins: structuredClone(ids.flatMap((id) => mockTargetPins.get(id) ?? [])).sort((a, b) => b.id - a.id) };
+  }
   // ── Target pins of a task (target-gate approvals and scope-derived pins) ──
   if (seg[0] === "tasks" && seg[2] === "target-pins" && seg.length === 3 && m === "GET") {
     return { pins: structuredClone(mockTargetPins.get(seg[1]) ?? []) };
@@ -2627,8 +2637,14 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
   if (path === "/intercept/rules" && m === "GET") return { rules: D.interceptRules };
   if (seg[0] === "intercept" && seg[1] === "rules" && seg[3] === "toggle")
     return { ok: true, enabled: b.enabled ?? true };
-  if (path === "/intercept/pending" && m === "GET")
-    return { pending: mockInterceptHistory.filter((r) => r.status === "pending") };
+  if (path === "/intercept/pending" && m === "GET") {
+    const runs = q.get("task_id") ? new Set((q.get("task_id") ?? "").split(",")) : null;
+    return {
+      pending: mockInterceptHistory.filter(
+        (r) => r.status === "pending" && (!runs || runs.has(String((r as { task_id?: string }).task_id ?? ""))),
+      ),
+    };
+  }
   if (seg[0] === "intercept" && seg[1] === "pending" && seg[3] === "decide") {
     const id = Number(seg[2]);
     const row = mockInterceptHistory.find((r) => r.id === id) ?? mockInterceptPending.find((r) => r.id === id);
